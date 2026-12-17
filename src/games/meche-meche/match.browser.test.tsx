@@ -95,9 +95,9 @@ describe('a full MECHE-MECHE match (SC-001, US1)', () => {
     const expected: Record<string, [number, string]> = {
       Ana: [130, 'gold'],
       Bia: [130, 'gold'],
-      'José da Silva': [110, 'bronze'],
-      Edu: [110, 'bronze'],
-      Duda: [80, 'plain'],
+      'José da Silva': [110, 'silver'],
+      Edu: [110, 'silver'],
+      Duda: [80, 'bronze'],
     };
     for (const [name, [total, medal]] of Object.entries(expected)) {
       await expect.element(row(screen, name)).toMatchTextContent(new RegExp(`${total} pts$`));

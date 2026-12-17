@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import leva from './index';
 import {
   computeTotals,
   firstFrom,
@@ -151,7 +152,7 @@ describe('computeTotals (FR-009)', () => {
     ).toEqual({ [ana]: 2, [bia]: 5, [caio]: 4, [duda]: 5 });
   });
 
-  it('never goes below 0 (1 life, misses by 3)', () => {
+  it('keeps the real balance below 0 (1 life, misses by 3 → −2)', () => {
     expect(
       computeTotals(
         [
@@ -160,7 +161,20 @@ describe('computeTotals (FR-009)', () => {
         ],
         players,
       )[ana],
-    ).toBe(0);
+    ).toBe(-2);
+  });
+
+  it('places a player out at −1 above one out at −3', () => {
+    // 8 cards: Ana right; Bia misses by 6 (5 → −1); Caio misses by 8 (5 → −3).
+    const three = players.slice(0, 3);
+    const evaluation = leva.evaluate(
+      [round(8, { [ana]: 0, [bia]: 6, [caio]: 8 }, { [ana]: 0, [bia]: 0, [caio]: 0 })],
+      three,
+    );
+    expect(evaluation).toMatchObject({
+      totals: { [ana]: 5, [bia]: -1, [caio]: -3 },
+      positions: { [ana]: 1, [bia]: 2, [caio]: 3 },
+    });
   });
 });
 
@@ -208,12 +222,12 @@ describe('nextRound (FR-010, FR-011, research D4)', () => {
     const rounds = [
       round(1, all, { ...all, [caio]: 1 }), // Caio missed by 1 → 4
       round(2, { ...all, [caio]: 2 }, { ...all, [ana]: 1 }), // Caio −2 → 2, Ana −1 → 4
-      round(3, { ...all, [caio]: 3 }, all), // Caio −3 → 0: out
+      round(3, { ...all, [caio]: 3 }, all), // Caio −3 → −1: out
     ];
     const next = nextRound(rounds, players);
     expect(next.cards).toBe(4);
     expect(next.alive.map((player) => player.id)).toEqual([ana, bia, duda]);
-    expect(next.lives).toEqual({ [ana]: 4, [bia]: 5, [caio]: 0, [duda]: 5 });
+    expect(next.lives).toEqual({ [ana]: 4, [bia]: 5, [caio]: -1, [duda]: 5 });
   });
 
   it('keeps counting cards after two players out in the same round', () => {
@@ -278,7 +292,7 @@ describe('round starter (spec 009 FR-002–FR-005)', () => {
     const rounds = [
       round(1, { ...all, [caio]: 1 }, all), // A starts; Caio −1 → 4
       round(2, { ...all, [caio]: 2 }, all), // B starts; Caio −2 → 2
-      round(3, { ...all, [caio]: 3 }, all), // C starts; Caio −3 → 0: out
+      round(3, { ...all, [caio]: 3 }, all), // C starts; Caio −3 → −1: out
       round(4, rest, rest),
       round(5, rest, rest),
       round(6, rest, rest),

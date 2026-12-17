@@ -183,11 +183,22 @@ describe('defineGame', () => {
       });
     });
 
-    it('shares a position on a tie and skips the next one (1, 1, 3)', () => {
+    it('shares a position on a tie without skipping the next one (1, 1, 2)', () => {
       const { game } = makeGame();
 
       expect(game.evaluate([round(30, 30, 10, 20)], four)).toMatchObject({
-        positions: { p1: 1, p2: 1, p4: 3, p3: 4 },
+        positions: { p1: 1, p2: 1, p4: 2, p3: 3 },
+      });
+    });
+
+    it('ranks 4, 4, 3, 3, 2 as 1, 1, 2, 2, 3 (dense ranking)', () => {
+      const { game } = makeGame();
+      const five: readonly PlayerRef[] = [...four, { id: 'p5', name: 'Eva' }];
+
+      expect(
+        game.evaluate([{ points: { p1: 4, p2: 4, p3: 3, p4: 3, p5: 2 } }], five),
+      ).toMatchObject({
+        positions: { p1: 1, p2: 1, p3: 2, p4: 2, p5: 3 },
       });
     });
 

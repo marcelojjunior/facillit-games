@@ -105,7 +105,8 @@ export type Evaluation =
       /**
        * Position of each player (1 = best), keyed by id: winners are 1, the
        * winners among the rest come next, and so on. Ties share a position and
-       * skip the following ones (1, 1, 3). Zero rounds → everyone is 1.
+       * do not skip the next one (dense ranking: 1, 1, 2). Zero rounds →
+       * everyone is 1.
        */
       readonly positions: Scores;
     }
@@ -211,16 +212,17 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
     const positions: Record<string, number> = {};
     let remaining = [...players];
     let next: readonly string[] = firstWinners;
+    let position = 1;
     while (remaining.length > 0) {
       const winners = new Set(next);
       const peeled = remaining.filter((player) => winners.has(player.id));
       if (peeled.length === 0 || peeled.length !== winners.size) {
         throw contractError(id, 'resolveWinners must return at least one of the given players.');
       }
-      const position = players.length - remaining.length + 1;
       for (const player of peeled) {
         positions[player.id] = position;
       }
+      position += 1;
       remaining = remaining.filter((player) => !winners.has(player.id));
       if (remaining.length > 0) {
         next = definition.resolveWinners(totals, remaining);
