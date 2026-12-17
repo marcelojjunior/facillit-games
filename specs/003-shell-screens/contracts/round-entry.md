@@ -97,7 +97,8 @@ interface Game {
 
 `positions` is computed by `defineGame` inside `evaluate` by peeling winners
 (research D2): winners are 1, then `resolveWinners` over the remaining players,
-and so on. Ties share a position and skip the next ones: 1, 1, 3. With zero
+and so on. Ties share a position without skipping the next one (dense
+ranking: 1, 1, 2; revised 2026-12-17, research D2). With zero
 rounds every player is 1. Games do not write it; `MatchView.evaluation.positions`
 carries it to the screens.
 

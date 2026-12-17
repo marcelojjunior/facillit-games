@@ -57,7 +57,8 @@ describe('the winner screen (FR-013)', () => {
     seedFinished([1, 1, 3]);
     const screen = await render(<MatchApp registry={testRegistry} />);
     await expect.element(screen.getByTestId('winner-names')).toMatchTextContent(labels.sharedWin);
-    expect(steps().map((step) => step.position)).toEqual(['1', '3']);
+    // Dense ranking: the player after the tie is 2nd, laid out second–first.
+    expect(steps().map((step) => step.position)).toEqual(['2', '1']);
     const top = steps().find((step) => step.position === '1')?.text ?? '';
     expect(top).toContain('Ana');
     expect(top).toContain('Bruno');

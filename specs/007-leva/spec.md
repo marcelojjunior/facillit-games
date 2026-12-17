@@ -51,6 +51,15 @@ contract, not in the shell, and in a way that leaves MECHE-MECHE untouched.
   80 KiB to 90 KiB gzipped, as a recorded amendment (MECHE-MECHE left less than
   1 KB). Loading games on demand is deferred until there are 4 or 5 games.
 
+### Session 2026-12-17
+
+- Q: Can a player's lives go below 0? → A: yes (revised by the owner after
+  release, 2026-12-17, from a user report; they used to stop at 0, so every
+  player out tied at 0). Lives keep the real balance: a player with 1 life who
+  misses by 3 ends at -2. A player at 0 or fewer is out, as before. Players out
+  are ranked by that balance, so one out at -1 is placed above one out at -3,
+  and the standings read "-1 vida" and "-3 vidas".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep the lives of a LEVA match (Priority: P1)
@@ -59,8 +68,8 @@ The group opens the app, picks LEVA, registers 2 to 10 players, and plays. The
 app says how many cards to deal this round. Before playing, each living player
 says how many tricks they will take; the person holding the phone enters the
 guesses. After the round, they enter how many each player took. Each player
-loses as many lives as the difference between guess and result; at 0 lives a
-player is out. The last player standing wins.
+loses as many lives as the difference between guess and result; at 0 lives or
+fewer a player is out (lives can go below 0). The last player standing wins.
 
 **Why this priority**: it is the whole game. Without it LEVA is not on the
 list.
@@ -83,11 +92,13 @@ round, and the winner equal those computed by hand.
 5. **Given** a round where a player guessed 2 and took 0, **When** it is
    confirmed, **Then** that player loses 2 lives; a player who guessed 0 and
    took 1 loses 1; a player who guessed right loses none.
-6. **Given** a round that leaves a player at 0 lives, **When** the next round
-   shows, **Then** that player is out (shown as eliminated, takes no part) and
+6. **Given** a round that leaves a player at 0 lives or fewer, **When** the
+   next round shows, **Then** that player is out (shown as eliminated, takes no part) and
    the round deals one card more than the round before (no reset).
 7. **Given** a player with 1 life who misses by 3, **When** the round is
-   confirmed, **Then** they end at 0 lives, never below.
+   confirmed, **Then** they end at -2 lives (the real balance) and are out;
+   the standings read "-2 vidas", and a player out at -1 is placed above one
+   out at -3 (revised 2026-12-17).
 8. **Given** only one player left with lives, **When** the round screen shows,
    **Then** it says that player won and offers no new round to enter; the group
    finishes the match and the winner screen shows that player.
@@ -169,8 +180,8 @@ players, the most of any game so far.
   the last two never reach 0 together (Clarifications). The app trusts the
   results entered (Assumptions); if such a round is entered anyway, nobody is
   alive, the round screen says the match is over with no player standing, and
-  standings are by lives (everyone at 0 shares the win). No extra rule is built
-  for it.
+  standings are by lives (the highest balance wins; equal balances share). No
+  extra rule is built for it.
 - **A round cut short**: when a player reaches 0 in the middle of a round, the
   tricks not played are not counted, so the results may add up to less than
   the number of cards (already allowed).
@@ -178,9 +189,12 @@ players, the most of any game so far.
 - **Everybody guesses 0**: no special rule (Clarifications).
 - **Fixing a past round**: the fix sheet shows that round's own number of
   cards and players; it changes that round only. Later rounds keep their own
-  cards and players; lives are recomputed from all rounds and never go below
-  0. The entry for the next round derives its cards and players from the
-  rounds as they are after the fix.
+  cards and players; lives are recomputed from all rounds. If the fix puts a
+  player out earlier, later rounds stored with that player still charge them,
+  so their balance can end lower than when they went out (accepted since
+  2026-12-17, when the floor at 0 was removed; research D3). The entry for the
+  next round derives its cards and players from the rounds as they are after
+  the fix.
 - **Rename during the match**: lives stay with the player, not the name.
 - **Rematch**: same players, 5 lives each, 1 card.
 - **Stored round the rules no longer accept**: the shell's discard rules apply
@@ -221,8 +235,9 @@ players, the most of any game so far.
   results is not limited (Clarifications).
 - **FR-008**: In a round, a player MUST lose lives equal to the difference
   between guess and tricks taken; players who did not play it lose none.
-- **FR-009**: A player's lives MUST be 5 minus all the lives lost so far, and
-  never below 0. A player at 0 lives is out.
+- **FR-009**: A player's lives MUST be 5 minus all the lives lost so far, with
+  no floor: the real balance, which can go below 0, is kept and shown. A player
+  at 0 lives or fewer is out (revised 2026-12-17; Clarifications).
 - **FR-010**: The next round's number of cards MUST be 1 for the first round
   and one more than the round before for every other round, including the
   round after a player is out. There is no ceiling.
@@ -264,7 +279,8 @@ players, the most of any game so far.
 
 - **LEVA round**: its number of cards; for each player who played it, the guess
   and the tricks taken.
-- **Lives**: per player, 5 minus the lives lost, never below 0; the game's total.
+- **Lives**: per player, 5 minus the lives lost, with no floor (can go below
+  0); the game's total.
 - **Round being typed**: the guesses and results entered so far and the step
   (guesses or results).
 

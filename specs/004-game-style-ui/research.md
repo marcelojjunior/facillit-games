@@ -116,8 +116,9 @@ image request.
 positions 1, 2, 3 that exist, each with the players at that position in roster
 order (positions come from `evaluation.positions`, spec 003 D2). The component
 lays them out second–first–third; a step with several players lists every
-name. Positions 1, 1, 3 give two steps (gold with two names, bronze); two
-players give at most two steps.
+name. Positions are dense (spec 003 D2 as revised 2026-12-17), so 1, 1, 2
+give two steps (gold with two names, silver) and 1, 1, 2, 3 put all four
+players on three steps; two players give at most two steps.
 
 **Rationale**: FR-013 and the tie edge cases; pure so it is tested in `node`.
 
@@ -146,7 +147,7 @@ forgotten by a new part.
   `.browser.test.tsx` in `src/shell/ui/`): buttons and font; mascot on game list, rejection,
   and winner (with crown), never intersecting a button or input; totals read
   `^-?\d+ pts$` in standings and podium; medals per position with shared
-  medals on ties; podium step counts for 1-1-3 and two players; with reduced
+  medals on ties; podium step counts for 1-1-2 and two players; with reduced
   motion emulated, `document.getAnimations()` is empty on the winner screen
   and no confetti is rendered.
 - A new browser command `emulateReducedMotion` beside `emulateColorScheme`.
