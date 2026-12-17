@@ -58,7 +58,7 @@ contract change.
   (`Standings`, `Podium` pass `view.game.unit`), default `labels.points`.
 - **LEVA rules** (`rules.ts`): `LevaRound { cards, guesses, taken }`;
   `scoreRound` = `−|guess − taken|` per participant, 0 otherwise;
-  `computeTotals` = `max(0, 5 + Σ)`; `resolveWinners` = highest; plus
+  `computeTotals` = `5 + Σ` (no floor); `resolveWinners` = highest; plus
   `nextRound(rounds, players)` → `{ cards, alive, lives }`.
 - **LEVA entry** (`RoundEntry.tsx`): draft
   `{ cards, step: 'guess' | 'taken', guesses, taken }`; header "N carta(s)";

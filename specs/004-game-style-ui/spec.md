@@ -192,8 +192,9 @@ motion.
 - **Seven players**: the standings keep one line per player (spec 003 SC-007);
   the podium shows only the top three places, everyone else stays in the
   standings below it.
-- **Ties beyond first**: players sharing second share silver; the next position
-  skips as before (1, 2, 2, 4), and position 4 gets the plain badge.
+- **Ties beyond first**: players sharing second share silver; the next player
+  is third and gets bronze (1, 2, 2, 3; dense ranking, spec 003 research D2 as
+  revised 2026-12-17). Position 4 and later get the plain badge.
 - **The game font fails to load** (slow network, blocked download): the app
   shows a rounded fallback typeface with the same layout; nothing overlaps or
   clips. Checked by hand with the font request blocked (no automated check).

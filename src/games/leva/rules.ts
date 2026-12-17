@@ -1,8 +1,8 @@
 /**
  * LEVA rules (specs/007-leva, data-model.md): every player starts with 5
  * lives; in each round each player guesses how many tricks they will take and
- * loses the difference to what they took; at 0 lives a player is out; the
- * most lives win.
+ * loses the difference to what they took; at 0 lives or fewer a player is out,
+ * keeping the real balance (it can go below 0); the most lives win.
  *
  * Pure (Principle III): no DOM, storage, clock, or randomness; input stays
  * `unknown` until checked.
@@ -114,10 +114,7 @@ export const computeTotals: GameDefinition<LevaRound>['computeTotals'] = (roundS
   Object.fromEntries(
     players.map((player) => [
       player.id,
-      Math.max(
-        0,
-        roundScores.reduce((sum, scores) => sum + (scores[player.id] ?? 0), STARTING_LIVES),
-      ),
+      roundScores.reduce((sum, scores) => sum + (scores[player.id] ?? 0), STARTING_LIVES),
     ]),
   );
 

@@ -67,7 +67,7 @@ async function expectLives(screen: RenderResult, lives: Record<string, number>) 
   for (const [name, n] of Object.entries(lives)) {
     await expect
       .element(row(screen, name))
-      .toMatchTextContent(new RegExp(`${n} ${n === 1 ? 'vida' : 'vidas'}$`));
+      .toMatchTextContent(new RegExp(`${n} ${Math.abs(n) === 1 ? 'vida' : 'vidas'}$`));
   }
 }
 
@@ -145,11 +145,12 @@ describe('a full LEVA match (SC-001, SC-004)', () => {
     await result(screen, 6, 5, { Ana: 0, Caio: 2 });
     await expectLives(screen, { Ana: 3, Caio: 1 });
 
-    // Round 6, 6 cards, Ana starts (Duda is out): Caio 2/0 −2, floored at 0 → 3 0. Ana is left.
+    // Round 6, 6 cards, Ana starts (Duda is out): Caio 2/0 −2 → 3 −1 (the real
+    // balance, "-1 vida", below Bia and Duda at 0). Ana is left.
     expectStarter(screen, ['Ana', 'Caio'], 'Ana');
     await guess(screen, 6, { Ana: 1, Caio: 2 });
     await result(screen, 7, 6, { Ana: 1, Caio: 0 });
-    await expectLives(screen, { Ana: 3, Bia: 0, Caio: 0, Duda: 0 });
+    await expectLives(screen, { Ana: 3, Bia: 0, Caio: -1, Duda: 0 });
     await expect.element(screen.getByTestId('leva-over')).toMatchTextContent('Vitória de Ana!');
     await expect.element(screen.getByTestId('confirm-round')).toBeDisabled();
 

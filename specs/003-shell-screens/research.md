@@ -48,8 +48,11 @@ through to `Game` unchanged. The contract imports React **as a type only**
 and the store's `MatchView.evaluation` passes it through. It is computed in
 `defineGame` by peeling winners: position 1 is
 `resolveWinners(totals, all)`, position 2 is `resolveWinners(totals,
-remaining)`, and so on. Players tied in a peel share the position (standard
-competition ranking: 1, 1, 3).
+remaining)`, and so on. Players tied in a peel share the position, and the
+next peel takes the next position (dense ranking: 1, 1, 2; totals 4, 4, 3, 3,
+2 rank 1, 1, 2, 2, 3). Revised by the owner after release, 2026-12-17: it used
+to be standard competition ranking (1, 1, 3), which players read as a skipped
+place.
 
 **Why `evaluate` and not a separate `Game.rank`** (the first version of this
 decision): `evaluate` already special-cases zero rounds (everyone wins); a

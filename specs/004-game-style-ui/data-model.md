@@ -44,7 +44,8 @@ second, first, third.
 | Positions | Steps |
 |---|---|
 | 1, 2, 3, 4 | 1 (A), 2 (B), 3 (C) |
-| 1, 1, 3 | 1 (A, B), 3 (C) |
+| 1, 1, 2 | 1 (A, B), 2 (C) |
+| 1, 1, 2, 3 | 1 (A, B), 2 (C), 3 (D) |
 | 1, 2, 2 | 1 (A), 2 (B, C) |
 | 1, 1 (two players) | 1 (A, B) |
 | 1, 2 (two players) | 1 (A), 2 (B) |

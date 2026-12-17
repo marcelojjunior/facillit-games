@@ -41,7 +41,7 @@ function values(raw: unknown, ids: readonly string[], cards: number): Record<str
 }
 
 function livesLabel(lives: number): string {
-  return lives === 1 ? '1 vida' : `${lives} vidas`;
+  return Math.abs(lives) === 1 ? `${lives} vida` : `${lives} vidas`;
 }
 
 /** Which round this is, and the draft as far as it can be read. */

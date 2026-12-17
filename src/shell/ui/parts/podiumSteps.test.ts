@@ -20,10 +20,18 @@ describe('podiumSteps (spec 004 research D6)', () => {
     ]);
   });
 
-  it('1, 1, 3 → the tie shares the top step; no second step', () => {
-    expect(names(podiumSteps([A, B, C], { a: 1, b: 1, c: 3 }))).toEqual([
+  it('1, 1, 2 → the tie shares the top step; the next player is second', () => {
+    expect(names(podiumSteps([A, B, C], { a: 1, b: 1, c: 2 }))).toEqual([
       [1, ['Ana', 'Bruno']],
-      [3, ['Carla']],
+      [2, ['Carla']],
+    ]);
+  });
+
+  it('1, 1, 2, 3 → three steps, every player on the podium', () => {
+    expect(names(podiumSteps([A, B, C, D], { a: 1, b: 1, c: 2, d: 3 }))).toEqual([
+      [1, ['Ana', 'Bruno']],
+      [2, ['Carla']],
+      [3, ['Davi']],
     ]);
   });
 

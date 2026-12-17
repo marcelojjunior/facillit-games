@@ -26,10 +26,16 @@
 ## D3 — Lives as totals
 
 - **Decision**: `scoreRound` gives `−|guess − taken|` to each participant and
-  0 to the rest; `computeTotals` gives `max(0, 5 + Σ)`; `resolveWinners` keeps
-  the highest. The shell's positions then rank by lives.
-- **Rationale**: fits the contract with no special case; the floor at 0 also
-  absorbs a fix that makes a later round charge a player already at 0.
+  0 to the rest; `computeTotals` gives `5 + Σ` with no floor, so the real
+  balance is kept (a player can end at −1 or −3); `resolveWinners` keeps the
+  highest. The shell's positions then rank by lives, so a player out at −1
+  places above one out at −3. Revised by the owner, 2026-12-17 (the first
+  version floored at `max(0, 5 + Σ)`).
+- **Rationale**: fits the contract with no special case; the real balance
+  separates players who went out by different margins.
+- **Accepted risk**: without the floor, fixing a past round so a player goes
+  out earlier lets later stored rounds keep charging that player, so the
+  balance can drop further than in live play.
 - **Alternatives**: a floor per round (needs history in `computeTotals` order;
   same result for consistent matches, more code).
 

@@ -39,7 +39,7 @@ beforeEach(() => {
 
 describe('the scoreboard (FR-011, FR-012, SC-007)', () => {
   it('shows every total as "N pts", keeping the sign', async () => {
-    // Lowest wins: Ana -25 (1st), Bruno and Carla 10 (2nd, shared), Davi 30 (4th).
+    // Lowest wins: Ana -25 (1st), Bruno and Carla 10 (2nd, shared), Davi 30 (3rd).
     seedPoints([-25, 10, 10, 30]);
     const screen = await render(<MatchApp registry={testRegistry} />);
     await expect.element(screen.getByTestId('standings')).toBeVisible();
@@ -52,11 +52,18 @@ describe('the scoreboard (FR-011, FR-012, SC-007)', () => {
     expect(points[0]).toBe('-25 pts');
   });
 
-  it('gives medals by position, shared on a tie, and a plain badge from 4th', async () => {
+  it('gives medals by position, shared on a tie, without skipping the next place', async () => {
     seedPoints([-25, 10, 10, 30]);
     await render(<MatchApp registry={testRegistry} />);
-    expect(medals()).toEqual(['gold', 'silver', 'silver', 'plain']);
-    expect(texts('medal')).toEqual(['1º', '2º', '2º', '4º']);
+    expect(medals()).toEqual(['gold', 'silver', 'silver', 'bronze']);
+    expect(texts('medal')).toEqual(['1º', '2º', '2º', '3º']);
+  });
+
+  it('gives a plain badge from 4th', async () => {
+    seedPoints([1, 2, 3, 4]);
+    await render(<MatchApp registry={testRegistry} />);
+    expect(medals()[3]).toBe('plain');
+    expect(texts('medal')[3]).toBe('4º');
   });
 
   it('shares gold on a tie for first', async () => {

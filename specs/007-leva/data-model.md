@@ -25,7 +25,8 @@ Participants = keys of `guesses`; `taken` must have exactly the same keys.
 
 ## Lives (totals)
 
-`lives(p) = max(0, 5 − Σ_rounds |guess − taken|)`; out when 0.
+`lives(p) = 5 − Σ_rounds |guess − taken|`, with no floor (it can go below 0);
+out when ≤ 0. Revised by the owner, 2026-12-17.
 
 ## NextRound (derived, never stored)
 
