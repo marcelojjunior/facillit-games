@@ -124,13 +124,13 @@ LEVA and MECHE-MECHE turn their player list into `grid @xl:grid-cols-2`
 (36rem = 576 px), and the non-player rows get `@xl:col-span-2`.
 
 **Rationale**: the same entry shows in the round column (about 296–656 px) and in
-the fix dialog (296–632 px); only the container knows the real width (FR-018).
+the fix dialog (about 288–632 px); only the container knows the real width (FR-018).
 `container-type: inline-size` applies inline-size and style containment only,
 so it does not create a containing block for fixed descendants.
 
 **Widths reached** (card padding 16 px each side): phone upright 296 px; phone
 in landscape about 384 px; smallest two-column viewport (640 px, left column at
-its 240 px minimum) about 296 px; iPad upright about 428–446 px; iPad in
+its 240 px minimum) about 296 px; iPad upright about 396–446 px; iPad in
 landscape and wider about 656 px (the 1152 px frame caps the round column at
 about 688 px); fix dialog at 672 px about 632 px. Two columns therefore appear on an
 iPad in landscape, a laptop, and the full-width fix dialog, as in the

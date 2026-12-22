@@ -122,7 +122,7 @@ MECHE-MECHE matches need no page scroll.
 - [ ] T021 [P] [US4] Implement in `src/games/leva/RoundEntry.tsx`: root `grid gap-3 @xl:grid-cols-2`; non-player rows `@xl:col-span-2` (FR-019). Makes T020 pass.
 - [ ] T022 [P] [US4] Write failing tests in `src/games/meche-meche/RoundEntry.browser.test.tsx`, as T020 for its player blocks (FR-012, FR-019).
 - [ ] T023 [P] [US4] Implement in `src/games/meche-meche/RoundEntry.tsx`: root `grid gap-3 @xl:grid-cols-2` (FR-019). Makes T022 pass.
-- [ ] T024 [P] [US4] Add to `src/games/leva/match.browser.test.tsx`: a 5-player match in round 5 at 1180×820 and 820×1180 has `scrollHeight <= innerHeight` (SC-001, SC-002; needs US1).
+- [ ] T024 [P] [US4] Add to `src/games/leva/match.browser.test.tsx`: a 5-player match in round 5, with all 5 players still in (the worst case), at 1180×820 and 820×1180 has `scrollHeight <= innerHeight` (SC-001, SC-002; needs US1).
 - [ ] T025 [P] [US4] Add to `src/games/meche-meche/match.browser.test.tsx`: a 5-player match at 1180×820 and 820×1180 has `scrollHeight <= innerHeight` (SC-001, SC-002; needs US1).
 - [ ] T026 [US4] Add rule 8, "Width", to `specs/003-shell-screens/contracts/round-entry.md`: the entry runs in a size container about 296–656 px wide (up to about 632 px in the fix dialog); it may use container variants and must not use viewport breakpoints; no `GameDefinition` change (FR-018, FR-022).
 
