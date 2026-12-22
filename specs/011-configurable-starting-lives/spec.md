@@ -4,7 +4,20 @@
 
 **Created**: 2026-12-22
 
-**Status**: Clarified (2026-12-22)
+**Status**: Implemented (2026-12-22). Differences from the plan, all
+behavior-neutral:
+
+- `computeTotals(roundScores, players, settings?)`: the third parameter is
+  optional, not required, so games without settings (MECHE-MECHE and the test
+  fixtures) keep their two-argument function unchanged; the shell always
+  passes the values (see [contracts/game-contract-rev5.md](./contracts/game-contract-rev5.md)).
+- LEVA keeps a named declaration, `STARTING_LIVES_SETTING`, instead of
+  dropping the constant; `startingLives(settings)` reads it.
+- The test game with a setting lives in `tests/fixtures/games/with-lives.ts`
+  (shared by the match, persistence, and store tests) instead of one inline
+  copy per test file.
+- The saved settings are checked in `parsePersistedState` (right after the
+  game is found), not inside `parseMatch`; the result is the same.
 
 **Input**: User description (translated from Portuguese): "Players asked to
 choose how many lives a LEVA match is played with: 3 for a quick game, 7 for a

@@ -28,6 +28,7 @@ Overlays on any screen: discard notice (once, FR-015), not-saved warning
 | Setup | rename (tap name) | `renamePlayer(id, name)` | — |
 | Setup | Remover | `removePlayer(id)` | — |
 | Setup | Subir / Descer (spec 010) | `movePlayer(id, 'up' \| 'down')` | — |
+| Setup | − / + of a setting (spec 011) | `setSetting(id, value ∓ 1)` | — |
 | Setup | Iniciar partida | `start()` | — |
 | Setup | Abandonar | `discardMatch()` | yes |
 | In progress | edit entry | `updateDraft(value)` on every change | — |
@@ -77,6 +78,8 @@ implementation detail reviewed in the PR; the meaning is fixed here:
 | `player_not_found` | That player is no longer in the match. |
 | `round_not_found` | That round no longer exists. |
 | `invalid_draft` | The round could not be saved; try again. |
+| `setting_not_found` | That option does not exist in this game (spec 011). |
+| `setting_out_of_range` | That value is outside the limits (spec 011). |
 | `invalid_round` | (game reasons shown as given) |
 
 | Discard reason | Meaning to convey (all: "the previous match could not be recovered") |
@@ -89,6 +92,17 @@ implementation detail reviewed in the PR; the meaning is fixed here:
 
 N comes from the current game's `minPlayers`/`maxPlayers`.
 
+## Game settings (spec 011)
+
+- **Setup**: when the game declares settings, one card below the players card
+  and above "Iniciar partida". Each setting is a `role="group"` named by its
+  label, with − ("Diminuir {label}") and + ("Aumentar {label}") buttons,
+  natively disabled at the limits, around an `<output aria-live="polite">`
+  with the value. No card for a game without settings.
+- **In progress**: below the round title, one `match-setting` line
+  "{label}: {value}" per setting, in declaration order. None in setup, on the
+  results screen, or for a game without settings.
+
 ## Stable test hooks
 
 `data-testid` values used by browser tests and kept stable: `match-app`,
@@ -96,4 +110,4 @@ N comes from the current game's `minPlayers`/`maxPlayers`.
 `start-match`, `standings`, `standing-row`, `round-entry`, `confirm-round`,
 `open-history`, `history-round`, `save-fix`, `finish-match`, `confirm-finish`,
 `winner-names`, `rematch`, `new-match`, `discard-notice`, `not-saved-warning`,
-`theme-control`.
+`theme-control`, `match-setting` (spec 011).

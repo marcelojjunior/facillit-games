@@ -26,7 +26,9 @@ Participants = keys of `guesses`; `taken` must have exactly the same keys.
 ## Lives (totals)
 
 `lives(p) = 5 − Σ_rounds |guess − taken|`, with no floor (it can go below 0);
-out when ≤ 0. Revised by the owner, 2026-12-17.
+out when ≤ 0. Revised by the owner, 2026-12-17. Since
+[spec 011](../011-configurable-starting-lives/data-model.md), the 5 is the
+match's chosen starting lives (`settings.startingLives`, 1 to 10, default 5).
 
 ## NextRound (derived, never stored)
 

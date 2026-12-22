@@ -128,16 +128,16 @@ Phase 4.
 
 ## Phase 6: Polish
 
-- [ ] T018 [P] Docs:
+- [x] T018 [P] Docs:
   - `specs/002-game-contract/contracts/game-contract.md`: pointer to rev5;
   - `specs/002-game-contract/contracts/match-store.md`: `setSetting`, `Match.settings`, the load step;
   - `specs/003-shell-screens/contracts/round-entry.md`: `settings` prop pointer;
   - `specs/003-shell-screens/contracts/screens.md`: the setup counter and the in-match line;
   - `specs/007-leva/spec.md`: a pointer under Clarifications that spec 011 supersedes "always 5; there is no setting" and the 5 in FR-005, FR-009, and the rematch case (a rematch now keeps the previous lives); a pointer to spec 011 also in User Story 1 scenario 3 ("every player has 5 lives");
   - `specs/007-leva/data-model.md`: a pointer to spec 011 at "Lives (totals)" (`lives(p) = 5 − Σ` becomes the chosen starting lives − Σ).
-- [ ] T019 Grep for the old terms (`STARTING_LIVES`, "5 lives", "starts with 5", "5 vidas") in `src/` and `tests/`: `STARTING_LIVES` none left; "5 vidas" / "5 lives" only where a test checks the default 5 (e.g. `src/games/leva/RoundEntry.browser.test.tsx`) or an unrelated total (`contract-rev4.browser.test.tsx`). In `specs/` and `.specify/bugs/` they may stay only as history (spec 007 carries the T018 pointer).
-- [ ] T020 Run [quickstart.md](./quickstart.md) by hand at 360×640, light and dark, with VoiceOver for step 9. Confirm `git diff --stat origin/develop -- src/games/meche-meche` is empty (SC-004) and the island budget test is green.
-- [ ] T021 Mark `specs/011-configurable-starting-lives/spec.md` **Status** as Implemented, recording any difference (constitution VIII).
+- [x] T019 Grep for the old terms (`STARTING_LIVES`, "5 lives", "starts with 5", "5 vidas") in `src/` and `tests/`: `STARTING_LIVES` none left; "5 vidas" / "5 lives" only where a test checks the default 5 (e.g. `src/games/leva/RoundEntry.browser.test.tsx`) or an unrelated total (`contract-rev4.browser.test.tsx`). In `specs/` and `.specify/bugs/` they may stay only as history (spec 007 carries the T018 pointer).
+- [x] T020 Run [quickstart.md](./quickstart.md) by hand at 360×640, light and dark, with VoiceOver for step 9. Confirm `git diff --stat origin/develop -- src/games/meche-meche` is empty (SC-004) and the island budget test is green.
+- [x] T021 Mark `specs/011-configurable-starting-lives/spec.md` **Status** as Implemented, recording any difference (constitution VIII).
 
 ## Dependencies
 

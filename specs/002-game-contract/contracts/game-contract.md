@@ -4,6 +4,10 @@
 store. **Breaking this contract means changing every game**, so changes need a
 spec.
 
+**Amended by** spec 011, [game contract revision 5](../../011-configurable-starting-lives/contracts/game-contract-rev5.md):
+`GameSetting`, `GameDefinition.settings?` / `Game.settings`, a `settings`
+argument for `computeTotals` and `Game.evaluate`, and `resolveSettings`.
+
 ## What a game writes
 
 ```ts
