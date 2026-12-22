@@ -11,7 +11,7 @@ import type { MatchStore, MatchView } from '../../match/store';
 import { errorCopy, fixRoundCopy, labels } from '../copy';
 import type { Act } from '../MatchApp';
 import { Dialog } from './Dialog';
-import { primaryButton, secondaryButton } from './styles';
+import { dialogActions, primaryButton, secondaryButton } from './styles';
 
 interface FixSheetProps {
   readonly view: MatchView;
@@ -39,19 +39,22 @@ export function FixSheet({ view, store, act, index, onClose }: FixSheetProps) {
   };
 
   return (
-    <Dialog open title={fixRoundCopy(index + 1)} onClose={onClose}>
-      <RoundEntry
-        players={view.match.players}
-        rounds={view.match.rounds.slice(0, index)}
-        settings={view.match.settings ?? {}}
-        value={value}
-        onChange={(next) => {
-          setValue(next);
-          setReasons([]);
-          setError(null);
-        }}
-        reasons={reasons}
-      />
+    <Dialog open title={fixRoundCopy(index + 1)} onClose={onClose} size="entry">
+      {/* The same size container as on the match screen (spec 012 FR-018). */}
+      <div className="@container">
+        <RoundEntry
+          players={view.match.players}
+          rounds={view.match.rounds.slice(0, index)}
+          settings={view.match.settings ?? {}}
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            setReasons([]);
+            setError(null);
+          }}
+          reasons={reasons}
+        />
+      </div>
       {(reasons.length > 0 || error !== null) && (
         <div role="alert" className="rounded-card border border-danger p-3 text-sm text-danger">
           {reasons.map((reason) => (
@@ -60,7 +63,7 @@ export function FixSheet({ view, store, act, index, onClose }: FixSheetProps) {
           {error !== null && <p>{error}</p>}
         </div>
       )}
-      <div className="flex gap-3">
+      <div className={dialogActions}>
         <button type="button" onClick={onClose} className={`${secondaryButton} flex-1`}>
           {labels.cancel}
         </button>

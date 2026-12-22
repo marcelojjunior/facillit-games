@@ -25,7 +25,7 @@ export function GameList({ games, onPick }: GameListProps) {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-display font-extrabold">{headings.gameList}</h1>
-      <div className="flex items-end gap-4">
+      <div className="flex items-end gap-4 two-col:max-w-160">
         <Mascot className="w-24" />
         <p className="bubble card-3d mb-4 flex-1 px-4 py-3 text-base font-semibold">
           <strong className="block text-xl font-extrabold">{labels.greetingTitle}</strong>
@@ -35,7 +35,7 @@ export function GameList({ games, onPick }: GameListProps) {
       {games.length === 0 ? (
         <p className="card-3d p-5 text-lg font-semibold text-ink-muted">{labels.noGames}</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-4 two-col:grid two-col:grid-cols-2 two-col:lg:grid-cols-3">
           {games.map((game, index) => {
             const GameIcon = game.Icon ?? TrophyIcon;
             return (

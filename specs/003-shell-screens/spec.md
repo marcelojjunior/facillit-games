@@ -354,6 +354,7 @@ finds no game name or id comparison in the shell.
 - **FR-024**: On the in-progress screen, the confirm-round action MUST stay in
   the lower part of the viewport, reachable without scrolling, on a 360×640
   viewport.
+  In the two-column layout, replaced by spec 012 FR-021.
 - **FR-025**: All user-visible copy MUST be Brazilian Portuguese and the page
   MUST declare `pt-BR` (Principle IX).
 

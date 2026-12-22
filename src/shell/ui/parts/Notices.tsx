@@ -5,6 +5,7 @@
  */
 import type { DiscardNotice } from '../../match/persistence';
 import { discardCopy, labels } from '../copy';
+import { frameWidth } from './styles';
 
 interface NoticesProps {
   readonly discard: DiscardNotice | null;
@@ -17,7 +18,7 @@ export function Notices({ discard, onDismissDiscard, notSaved }: NoticesProps) {
     return null;
   }
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-2 px-4 pb-2">
+    <div className={`${frameWidth} flex flex-col gap-2 pb-2`}>
       {discard !== null && (
         <div
           data-testid="discard-notice"

@@ -15,6 +15,7 @@ import { errorCopy, labels } from './copy';
 import { Dialog } from './parts/Dialog';
 import { HomeIcon } from './parts/icons';
 import { Notices } from './parts/Notices';
+import { frameWidth } from './parts/styles';
 import { ThemeControl } from './parts/ThemeControl';
 import { GameList } from './screens/GameList';
 import { InProgress } from './screens/InProgress';
@@ -105,7 +106,7 @@ export default function MatchApp({ registry, storage }: MatchAppProps) {
 
   return (
     <div data-testid="match-app" data-screen={screen} className="min-h-dvh">
-      <header className="mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 px-4">
+      <header className={`${frameWidth} flex min-h-14 items-center justify-between gap-3`}>
         <span className="logo-title">{labels.appTitle}</span>
         <div className="flex items-center gap-2">
           {state !== null && (
@@ -158,7 +159,7 @@ export default function MatchApp({ registry, storage }: MatchAppProps) {
         onDismissDiscard={() => store.acknowledgeDiscardNotice()}
         notSaved={notSaved}
       />
-      <main className="mx-auto max-w-md px-4 pt-2">
+      <main className={`${frameWidth} pt-2`}>
         {state === null ? (
           <GameList
             games={registry.list()}

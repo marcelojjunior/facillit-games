@@ -252,11 +252,17 @@ describe('wide screens (spec 004 FR-017b)', () => {
     await page.viewport(360, 640);
   });
 
-  it('centers the confirm-round button', async () => {
+  // In the two-column layout, replaced by spec 012 FR-021: the button is
+  // centered in the confirm bar of the round column, not in the viewport.
+  it('centers the confirm-round button in the round column bar', async () => {
     await page.viewport(1280, 800);
     seed(inProgress);
     const screen = await render(<MatchApp registry={registry} />);
     const box = screen.getByTestId('confirm-round').element().getBoundingClientRect();
-    expect(Math.abs(box.left + box.width / 2 - window.innerWidth / 2)).toBeLessThanOrEqual(2);
+    const bar = document.querySelector('[data-confirm-bar]')?.getBoundingClientRect();
+    expect(bar).toBeDefined();
+    if (bar === undefined) return;
+    expect(Math.abs(box.left + box.width / 2 - (bar.left + bar.width / 2))).toBeLessThanOrEqual(2);
+    expect(bar.left).toBeGreaterThan(window.innerWidth / 3);
   });
 });

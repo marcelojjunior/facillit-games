@@ -20,7 +20,7 @@ export function Podium({ view }: { readonly view: MatchView }) {
   const laidOut = ORDER.flatMap((position) => steps.filter((step) => step.position === position));
 
   return (
-    <div data-testid="podium" className="flex items-stretch justify-center gap-2">
+    <div data-testid="podium" className="mx-auto flex max-w-lg items-stretch justify-center gap-2">
       {laidOut.map((step) => (
         <div
           key={step.position}

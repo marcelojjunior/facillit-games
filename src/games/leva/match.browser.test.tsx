@@ -3,9 +3,11 @@
  * US2; spec 009 SC-001, the starter of every round). Lives in the game folder so no shell file names the game. Lives are
  * hand-computed constants, never recomputed by the rules.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 
+import { serializeState, STORAGE_KEY } from '../../shell/match/persistence';
 import { roundCopy } from '../../shell/ui/copy';
 import MatchApp from '../../shell/ui/MatchApp';
 import { createRegistry } from '../registry';
@@ -175,4 +177,36 @@ describe('a full LEVA match (SC-001, SC-004)', () => {
     await result(screen, 2, 1, { Ana: 1, Bia: 1 });
     await expectLives(screen, { Ana: 5, Bia: 4 });
   });
+});
+
+describe('a whole round on one screen (spec 012 SC-001, SC-002)', () => {
+  const ids = ['Ana', 'Bia', 'Caio', 'Duda', 'Edu'];
+  const zeros = Object.fromEntries(ids.map((id) => [id, 0]));
+
+  afterAll(async () => {
+    await page.viewport(360, 640);
+  });
+
+  // Round 5 with all 5 players still in: 5 rows of 6 buttons, the worst case.
+  for (const viewport of [
+    [1180, 820],
+    [820, 1180],
+  ] as const) {
+    it(`5 players in round 5 fit without scrolling at ${viewport.join('×')}`, async () => {
+      await page.viewport(viewport[0], viewport[1]);
+      localStorage.setItem(
+        STORAGE_KEY,
+        serializeState({
+          gameId: leva.id,
+          status: 'in_progress',
+          players: ids.map((id) => ({ id, name: id })),
+          rounds: [1, 2, 3, 4].map((cards) => ({ cards, guesses: zeros, taken: zeros })),
+        }),
+      );
+      const screen = await open();
+      await expect.element(screen.getByTestId('leva-cards')).toHaveTextContent('5 cartas');
+      expect(playing(screen)).toEqual(ids);
+      expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+    });
+  }
 });

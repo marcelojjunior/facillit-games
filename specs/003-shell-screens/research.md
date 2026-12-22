@@ -193,6 +193,8 @@ dialogs); hand-rolled overlays (focus management bugs on mobile).
 
 ## D10 — Layout of the in-progress screen
 
+In the two-column layout, replaced by spec 012 FR-021.
+
 **Decision**: a header (round number, finish, theme control, overflow menu),
 the compact standings, the game's round entry, and a bottom action bar fixed to
 the viewport bottom with the confirm button (FR-024). The overflow menu holds:

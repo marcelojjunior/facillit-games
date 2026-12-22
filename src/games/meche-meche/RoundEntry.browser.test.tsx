@@ -3,6 +3,7 @@
  * round-entry contract of spec 003, rule 7).
  */
 import { describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import {
@@ -113,5 +114,44 @@ describe('MECHE-MECHE RoundEntry', () => {
       .map((button) => button.getBoundingClientRect())
       .filter((box) => box.width < 43.5 || box.height < 43.5);
     expect(small).toEqual([]);
+  });
+});
+
+describe('MECHE-MECHE RoundEntry in a size container (spec 012 FR-019)', () => {
+  const five = seven.slice(0, 5);
+
+  async function rowsAt(width: number) {
+    const screen = await render(
+      <div className="@container" style={{ width }}>
+        <RoundEntryHarness Entry={RoundEntry} players={five} emitted={[]} />
+      </div>,
+    );
+    const root = (screen.container.querySelector('.\\@container') as Element)
+      .firstElementChild as Element;
+    return [...root.children].map((row) => row.getBoundingClientRect());
+  }
+
+  it('at 600 px: two players per row, Tab in roster order', async () => {
+    const [first, second, third] = (await rowsAt(600)) as [DOMRect, DOMRect, DOMRect];
+    expect(Math.abs(first.top - second.top)).toBeLessThanOrEqual(1);
+    expect(first.right).toBeLessThanOrEqual(second.left);
+    expect(third.top).toBeGreaterThanOrEqual(first.bottom);
+
+    const order: string[] = [];
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let step = 0; step < 40; step += 1) {
+      await userEvent.tab();
+      const label = document.activeElement?.getAttribute('aria-label') ?? '';
+      const name = five.find(
+        (player) => label.startsWith(`${player.name}:`) || label.endsWith(` ${player.name}`),
+      )?.name;
+      if (name !== undefined && order.at(-1) !== name) order.push(name);
+    }
+    expect(order.slice(0, five.length)).toEqual(five.map((player) => player.name));
+  });
+
+  it('at 320 px: one column', async () => {
+    const [first, second] = (await rowsAt(320)) as [DOMRect, DOMRect];
+    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
   });
 });
