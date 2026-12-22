@@ -124,6 +124,21 @@ const TWO_COLUMNS = [
 ] as const;
 
 describe('two columns (US1, FR-003, FR-006, FR-010, FR-012, FR-021)', () => {
+  for (const viewport of [[640, 480], [768, 1024], ...TWO_COLUMNS] as const) {
+    it(`the round title is whole in the side column at ${viewport.join('×')}`, async () => {
+      const screen = await open(viewport, match(5));
+      const title = screen.getByRole('heading', { level: 1 });
+      await expect.element(title).toHaveTextContent('Rodada 5');
+      const element = title.element();
+      expect(element.scrollWidth, 'title cut').toBeLessThanOrEqual(element.clientWidth);
+      const side = box(byTestId('match-side'));
+      for (const part of [element, byTestId('finish-match')]) {
+        expect(box(part).left).toBeGreaterThanOrEqual(side.left - 1);
+        expect(box(part).right).toBeLessThanOrEqual(side.right + 1);
+      }
+    });
+  }
+
   for (const viewport of TWO_COLUMNS) {
     for (const dark of [false, true]) {
       it(`match screen at ${viewport.join('×')}${dark ? ', dark' : ''}`, async () => {

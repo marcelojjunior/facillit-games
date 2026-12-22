@@ -63,7 +63,8 @@ export function InProgress({ view, store, act, error, reasons }: InProgressProps
       className={`flex flex-col gap-5 ${problems ? 'pb-72' : 'pb-28'} two-col:grid two-col:grid-cols-[clamp(15rem,35%,18rem)_minmax(0,1fr)] two-col:items-start two-col:gap-6 two-col:pb-6 two-col:lg:grid-cols-[24rem_minmax(0,1fr)] two-col:lg:gap-8`}
     >
       <div data-testid="match-side" className="flex min-w-0 flex-col gap-5">
-        <div className="flex items-center justify-between gap-3">
+        {/* Wraps in a narrow side column: the buttons move below the whole title. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="ribbon min-w-0 truncate">{roundCopy(match.rounds.length + 1)}</h1>
           <div className="flex shrink-0 items-center gap-2">
             <button
