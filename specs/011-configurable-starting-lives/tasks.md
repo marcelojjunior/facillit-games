@@ -124,7 +124,7 @@ Phase 4.
 
 ## Phase 5: User Story 3 — Games without a choice stay as they are (P2)
 
-- [ ] T017 [US3] In `tests/two-games.test.ts`, assert that MECHE-MECHE's `settings` is `[]` (so neither the counter nor the in-match line renders for it, T009/T022) and that LEVA declares `startingLives` (1–10, 5); keep every existing assertion.
+- [x] T017 [US3] In `tests/two-games.test.ts`, assert that MECHE-MECHE's `settings` is `[]` (so neither the counter nor the in-match line renders for it, T009/T022) and that LEVA declares `startingLives` (1–10, 5); keep every existing assertion.
 
 ## Phase 6: Polish
 

@@ -8,7 +8,7 @@ import {
   start,
   type MatchContext,
 } from '../src/shell/match/match';
-import { createRegistry } from '../src/games/registry';
+import { createRegistry, registry } from '../src/games/registry';
 import { defineGame } from '../src/shell/game/contract';
 import { createMatchStore } from '../src/shell/match/store';
 import type { Match, MatchResult } from '../src/shell/match/types';
@@ -159,5 +159,17 @@ describe('long match correctness (US3, SC-007)', () => {
     // FR-016: totals and winners are derived, never stored.
     const stored = data.values().next().value ?? '';
     expect(stored).not.toMatch(/"totals"|"winners"/);
+  });
+});
+
+describe('settings of the real games (spec 011, US3)', () => {
+  it('MECHE-MECHE declares none, so the shell draws no counter or in-match line for it', () => {
+    expect(registry.get('meche-meche')?.settings).toEqual([]);
+  });
+
+  it('LEVA declares its starting lives, 1 to 10, default 5', () => {
+    expect(registry.get('leva')?.settings).toEqual([
+      { id: 'startingLives', label: 'Vidas iniciais', min: 1, max: 10, initial: 5 },
+    ]);
   });
 });
