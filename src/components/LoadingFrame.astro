@@ -3,11 +3,13 @@
  * The neutral frame shown until the island runs (FR-030, research D4 of spec
  * 003): the app header and nothing else. It must not look like the game list,
  * or a reopened match would look lost for a moment.
+ * Same frame width as the app (spec 012 FR-003), so nothing jumps.
  */
+import { frameWidth } from '../shell/ui/parts/styles';
 ---
 
 <div data-testid="loading-frame" class="min-h-dvh">
-  <header class="mx-auto flex min-h-14 max-w-md items-center px-4">
+  <header class={`${frameWidth} flex min-h-14 items-center`}>
     <span class="logo-title">Facillit Games</span>
   </header>
 </div>

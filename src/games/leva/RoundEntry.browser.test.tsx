@@ -3,6 +3,7 @@
  * contract of spec 003, rule 7; the round starter of spec 009 FR-006, FR-007).
  */
 import { describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 
 import {
@@ -325,5 +326,50 @@ describe('LEVA RoundEntry', () => {
         .element(screen.getByRole('button', { name: `Ana: palpite ${n}`, exact: true }))
         .toBeVisible();
     }
+  });
+});
+
+describe('LEVA RoundEntry in a size container (spec 012 FR-019)', () => {
+  const five = ten.slice(0, 5);
+
+  async function inContainer(width: number) {
+    const screen = await render(
+      <div className="@container" style={{ width }}>
+        <RoundEntryHarness Entry={RoundEntry} players={five} emitted={[]} />
+      </div>,
+    );
+    const rows = [...screen.container.querySelectorAll('[data-testid="leva-player"]')].map((row) =>
+      row.getBoundingClientRect(),
+    );
+    const root = (screen.container.querySelector('.\\@container') as Element).firstElementChild;
+    return { screen, rows, root: (root as Element).getBoundingClientRect() };
+  }
+
+  it('at 600 px: two players per row, header and step button across, Tab in roster order', async () => {
+    const { screen, rows, root } = await inContainer(600);
+    const [first, second, third] = rows as [DOMRect, DOMRect, DOMRect];
+    expect(Math.abs(first.top - second.top)).toBeLessThanOrEqual(1);
+    expect(first.right).toBeLessThanOrEqual(second.left);
+    expect(third.top).toBeGreaterThanOrEqual(first.bottom);
+    for (const id of ['leva-cards', 'leva-step']) {
+      const spanning = screen.getByTestId(id).element();
+      const across = id === 'leva-cards' ? (spanning.parentElement as Element) : spanning;
+      expect(Math.abs(across.getBoundingClientRect().width - root.width)).toBeLessThanOrEqual(1);
+    }
+
+    const order: string[] = [];
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let step = 0; step < 20; step += 1) {
+      await userEvent.tab();
+      const name = document.activeElement?.getAttribute('aria-label')?.split(':')[0];
+      if (name !== undefined && order.at(-1) !== name) order.push(name);
+    }
+    expect(order.slice(0, five.length)).toEqual(five.map((player) => player.name));
+  });
+
+  it('at 320 px: one column', async () => {
+    const { rows } = await inContainer(320);
+    const [first, second] = rows as [DOMRect, DOMRect];
+    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
   });
 });

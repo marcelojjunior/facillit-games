@@ -10,6 +10,9 @@
  * Spec 009: the players stay in setup order and the round's starter is marked
  * "Começa"; the starter is `firstFrom(players, before.from, playing)`, so the
  * next round and a round being fixed follow the same rule (research D3).
+ *
+ * Spec 012 FR-019: two players per row from a 576 px container (`@xl:`), in
+ * roster order; never a viewport breakpoint (round-entry contract rule 8).
  */
 import { useEffect } from 'react';
 
@@ -139,8 +142,8 @@ export default function RoundEntry({
     step === 'guess' || cards > 1 ? guessLabel(n) : n === 1 ? 'Levou' : 'Não levou';
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-2 px-1">
+    <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
+      <div className="flex items-baseline justify-between gap-2 px-1 @xl:col-span-2">
         <p data-testid="leva-cards" className="text-2xl font-extrabold">
           {cardsLabel(cards)}
         </p>
@@ -194,7 +197,7 @@ export default function RoundEntry({
         type="button"
         data-testid="leva-step"
         onClick={() => onChange({ ...draft, step: step === 'guess' ? 'taken' : 'guess' })}
-        className={`btn-3d w-full ${step === 'guess' ? 'btn-green' : 'btn-plain'}`}
+        className={`btn-3d w-full @xl:col-span-2 ${step === 'guess' ? 'btn-green' : 'btn-plain'}`}
       >
         {step === 'guess' ? 'Jogar a rodada: marcar quem levou' : 'Voltar aos palpites'}
       </button>
