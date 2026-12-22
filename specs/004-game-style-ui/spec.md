@@ -290,6 +290,7 @@ motion.
   control of spec 003 FR-020.
 - **FR-017b**: The confirm-round button MUST be centered in its bar at any
   viewport width.
+  In the two-column layout, replaced by spec 012 FR-021.
 - **FR-018**: Components MUST still use design tokens only, never literal
   colors (spec 003 FR-019).
 - **FR-019**: All user-visible copy, including the mascot's greeting and the
