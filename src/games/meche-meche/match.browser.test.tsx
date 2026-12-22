@@ -3,7 +3,8 @@
  * US1–US3, research D3). Lives in the game folder so no shell file names the
  * game. Totals are hand-computed constants, never recomputed by the rules.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 
 import { serializeState, STORAGE_KEY } from '../../shell/match/persistence';
@@ -196,4 +197,29 @@ describe('the POC bugs do not come back (SC-004, US3)', () => {
     await expect.element(row(screen, 'Ana')).toMatchTextContent(/10 pts$/);
     await expect.element(row(screen, 'Bia')).toMatchTextContent(/10 pts$/);
   });
+});
+
+describe('a whole round on one screen (spec 012 SC-001, SC-002)', () => {
+  afterAll(async () => {
+    await page.viewport(360, 640);
+  });
+
+  for (const viewport of [
+    [1180, 820],
+    [820, 1180],
+  ] as const) {
+    it(`5 players in round 5 fit without scrolling at ${viewport.join('×')}`, async () => {
+      await page.viewport(viewport[0], viewport[1]);
+      const seeded: Match = {
+        gameId: mecheMeche.id,
+        status: 'in_progress',
+        players: FIVE.map((name) => ({ id: name, name })),
+        rounds: Array.from({ length: 4 }, () => ({ scores: {}, bonus: [] })),
+      };
+      localStorage.setItem(STORAGE_KEY, serializeState(seeded));
+      const screen = await open();
+      await expect.element(screen.getByText(roundCopy(5), { exact: true })).toBeVisible();
+      expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+    });
+  }
 });

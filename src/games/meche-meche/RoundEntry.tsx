@@ -4,6 +4,7 @@
  * taken by another player is disabled and struck through. Controlled from
  * `value` (`{ scores, bonus }`); anything else renders as an empty round
  * (spec 003 round-entry contract). The shell's 3D buttons and tokens only.
+ * Spec 012 FR-019: two players per row from a 576 px container (`@xl:`).
  */
 import type { RoundEntryProps } from '../../shell/game/contract';
 import { scoresOnOffer } from './rules';
@@ -50,7 +51,7 @@ export default function RoundEntry({ players, value, onChange }: RoundEntryProps
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
       {players.map((player) => {
         const mine = scores[player.id];
         const hasBonus = bonus.includes(player.id);
