@@ -97,8 +97,9 @@ N comes from the current game's `minPlayers`/`maxPlayers`.
 - **Setup**: when the game declares settings, one card below the players card
   and above "Iniciar partida". Each setting is a `role="group"` named by its
   label, with − ("Diminuir {label}") and + ("Aumentar {label}") buttons,
-  natively disabled at the limits, around an `<output aria-live="polite">`
-  with the value. No card for a game without settings.
+  disabled at the limits with `aria-disabled` so they keep focus (the
+  reorder arrows too; spec 011 third clarify pass), around an
+  `<output aria-live="polite" aria-atomic="true">` read as "{label}: {value}". No card for a game without settings.
 - **In progress**: below the round title, one `match-setting` line
   "{label}: {value}" per setting, in declaration order. None in setup, on the
   results screen, or for a game without settings.

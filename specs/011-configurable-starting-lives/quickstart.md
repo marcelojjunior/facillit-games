@@ -16,7 +16,8 @@ src/games/meche-meche` empty.
 1. New LEVA match: the "Vidas iniciais" card shows 5 between − and +. With 10
    players, no sideways scroll at 360 px (SC-005).
 2. Tap − twice: 3. Tap + four times: 7. Go down to 1: − is disabled. Go up to
-   10: + is disabled.
+   10: + is disabled. With the keyboard, at each limit focus stays on the
+   button (it does not jump to the page).
 3. Set 3, add Ana and Bia, reload: still 3. Start: "Vidas iniciais: 3" shows
    below the round title; round 1 shows "3 vidas" for both. Ana guesses 1,
    takes 0: "2 vidas".
@@ -30,4 +31,5 @@ src/games/meche-meche` empty.
 8. Damaged save: set `"settings": { "startingLives": 0 }`; reload: the
    "damaged data" notice, the match is gone.
 9. Screen reader (VoiceOver): the buttons read "Diminuir vidas iniciais" /
-   "Aumentar vidas iniciais"; the new value is announced.
+   "Aumentar vidas iniciais"; the new value is announced with its label
+   ("Vidas iniciais: 4").

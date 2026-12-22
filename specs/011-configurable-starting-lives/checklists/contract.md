@@ -61,6 +61,11 @@
 - [x] CHK029 Is the rematch of a match saved before this feature defined (it starts at the default)? [Edge Case, Spec §Edge Cases]
 - [x] CHK030 Are the plan, research, data model, contract, and tasks free of the replaced reading "the rematch resets to the default"? [Consistency, Plan, research D5, data-model, tasks T004/T005/T015]
 
+## Third clarify pass (2026-12-22)
+
+- [ ] CHK031 Is it required that the button reaching a limit keeps focus (disabled in look and effect, not removed from the tab order), and does the same rule cover the setup's reorder arrows? [Completeness, Spec §FR-007, §Clarifications third pass, spec 010 §FR-002]
+- [ ] CHK032 Is the announced text on a value change specified as "{label}: {value}" from the setting's label, without naming a game? [Clarity, Spec §FR-007, constitution II]
+
 ## Notes
 
 - Items are born unchecked. The author of the spec does not mark items; the
@@ -72,3 +77,5 @@
   CHK009 and CHK026 were reworded to match (no item had been marked);
   CHK027–CHK030 were added for that pass.
 - `checklists/requirements.md` has its own lifecycle (specify/clarify).
+- The third clarify pass (2026-12-22) added CHK031–CHK032, unmarked, for the
+  reviewer.

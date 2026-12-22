@@ -85,6 +85,13 @@
   number its context for screen readers. `output` with polite live region
   announces the change without stealing focus. Native `disabled` removes the
   button from the tab order and announces it.
+- **Amended (third clarify pass, 2026-12-22)**: native `disabled` dropped
+  focus to the page when a press reached the limit. The buttons now use
+  `aria-disabled="true"` (same disabled look, press ignored), so focus stays;
+  the setup's reorder arrows (spec 010) share the rule. Moving focus to the
+  opposite button was rejected: it moves the user without being asked. The
+  `<output>` is `aria-atomic` and holds a visually hidden "{label}: " before
+  the number, so the announcement carries the label.
 - **Alternatives considered**: `<input type="number">` (typing is out of
   scope; small spinners on mobile); a slider (imprecise at 360 px).
 

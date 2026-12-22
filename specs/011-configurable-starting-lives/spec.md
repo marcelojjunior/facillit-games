@@ -69,6 +69,20 @@ project manager (translated from Portuguese).
   shell, built from the settings the game declares, without naming LEVA; a
   game without settings, like MECHE-MECHE, shows nothing.
 
+### Session 2026-12-22 (third pass)
+
+Owner's request after the QA browser review, relayed by the project manager
+(translated from Portuguese): "the owner asked, before the PR, that the
+counter keep focus at the limit and announce the value with the label."
+
+- Q: What happens to focus when − reaches the minimum or + the maximum? → A:
+  focus stays on that button. It looks and reads as disabled, and a press
+  there does nothing, but it is not removed from the tab order. The setup's
+  reorder arrows (spec 010) use the same buttons and follow the same rule.
+- Q: What does a screen reader hear when the value changes? → A: the label
+  with the value, e.g. "Vidas iniciais: 4", built from the setting's label
+  without naming LEVA; not the number alone.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose the lives before the match (Priority: P1)
@@ -91,7 +105,8 @@ round 1 shows "3 vidas" for both; Ana guesses 1 and takes 0; she has 2 lives.
 3. **Given** the counter at 3, **When** the match starts, **Then** every player
    has 3 lives in round 1 and each player's lives are 3 minus the lives lost.
 4. **Given** the counter at 1, **When** it shows, **Then** minus is disabled;
-   at 10, plus is disabled.
+   at 10, plus is disabled. The button that reached the limit keeps focus
+   (third clarify pass).
 5. **Given** nobody touched the counter, **When** the match starts, **Then**
    every player has 5 lives, as before this feature.
 
@@ -201,10 +216,14 @@ unchanged.
 
 - **FR-006**: The counter MUST show the value between a minus button and a
   plus button, starting at the setting's default.
-- **FR-007**: Minus MUST be disabled at the minimum and plus at the maximum.
-  Both MUST be at least 44×44 px, use the shell's 3D button style and tokens
-  (spec 004 ui-parts), and have Portuguese accessible names that name the
-  setting; the value MUST be announced to screen readers when it changes.
+- **FR-007**: Minus MUST be disabled at the minimum and plus at the maximum:
+  it looks and reads as disabled and a press does nothing, but it MUST keep
+  focus, so reaching a limit never drops focus to the page (third clarify
+  pass). Both MUST be at least 44×44 px, use the shell's 3D button style and
+  tokens (spec 004 ui-parts), and have Portuguese accessible names that name
+  the setting; when the value changes, screen readers MUST hear it with the
+  setting's label, "{label}: {value}" (e.g. "Vidas iniciais: 4"), not the
+  number alone.
 - **FR-008**: The chosen value MUST be changeable only in setup; once the
   match starts it MUST stay as it is until the match ends. To change it, the
   group starts another match.

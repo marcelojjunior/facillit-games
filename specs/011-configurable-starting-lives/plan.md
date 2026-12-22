@@ -92,8 +92,10 @@ See [research.md](./research.md), [data-model.md](./data-model.md), and
 - **Setup** (`screens/Setup.tsx`): when `game.settings` is not empty, one
   `card-3d` below the players card and above "Iniciar partida". Each setting
   is a `role="group"` labelled by its label. Inside, − and + use
-  `smallIconButton` (44 px) and are `disabled` at the limits; the value sits
-  in an `<output aria-live="polite">` between them.
+  `smallIconButton` (44 px) and are `aria-disabled` at the limits (they keep
+  focus; third clarify pass); the value sits in an
+  `<output aria-live="polite" aria-atomic="true">` between them, read as
+  "{label}: {value}".
 - **In progress** (`InProgress.tsx`, `parts/FixSheet.tsx`): pass `settings` to
   the round entry. In `InProgress.tsx`, below the round title, for each
   `game.settings` entry, one `<p data-testid="match-setting">` with

@@ -139,6 +139,14 @@ Phase 4.
 - [x] T020 Run [quickstart.md](./quickstart.md) by hand at 360×640, light and dark, with VoiceOver for step 9. Confirm `git diff --stat origin/develop -- src/games/meche-meche` is empty (SC-004) and the island budget test is green.
 - [x] T021 Mark `specs/011-configurable-starting-lives/spec.md` **Status** as Implemented, recording any difference (constitution VIII).
 
+## Phase 7: Counter focus and announcement (third clarify pass)
+
+- [x] T024 [US1] Browser tests, expected to fail first:
+  - `src/shell/ui/contract-rev5.browser.test.tsx`: with the keyboard, focus stays on − at the minimum and on + at the maximum, and a press there changes nothing and shows no error; the `<output>` is `aria-atomic` and its text is `labels.settingValue(label, value)`; the limit checks use `aria-disabled`;
+  - `src/shell/ui/player-order.browser.test.tsx`: after "Subir Caio" brings Caio to the top, focus stays on that arrow; the end checks use `aria-disabled`.
+- [x] T025 [US1] In `src/shell/ui/screens/Setup.tsx`, one `stepButton(off, onClick)` helper gives the counter and the reorder arrows `aria-disabled` and ignores a press when off (no native `disabled`); the `<output>` gets `aria-atomic="true"` and a visually hidden "{label}: " before the number. In `src/styles/global.css`, `.btn-3d[aria-disabled='true']` looks like `:disabled` and gets no press effect. Make T024 pass.
+- [x] T026 [P] Docs: FR-007 and US1-4 here, research D6, plan, quickstart steps 2 and 9, `specs/003-shell-screens/contracts/screens.md`, and spec 010 FR-002 (pointer).
+
 ## Dependencies
 
 - T001 → everything.
@@ -146,6 +154,7 @@ Phase 4.
 - T009 → T011; T010 parallel with T009; T012 → T013 → T014.
 - Phase 3 → Phase 4. In Phase 4: T015 → T016; T022 → T023 (independent of T015). T017 after T013. T018 parallel with Phases 4–5.
 - T019, T020, T021 last.
+- Phase 7 (third clarify pass): T024 → T025; T026 parallel.
 
 ## Implementation strategy
 
