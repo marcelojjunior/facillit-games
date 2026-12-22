@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { defineGame, type GameDefinition, type PlayerRef, type Scores } from './contract';
+import {
+  defineGame,
+  resolveSettings,
+  type GameDefinition,
+  type GameSetting,
+  type PlayerRef,
+  type Scores,
+} from './contract';
 
 /**
  * A tiny game used only here: each round is `{ points: Record<id, number> }`,
@@ -107,6 +114,7 @@ describe('defineGame', () => {
       const evaluation = game.evaluate(
         [{ points: { p1: 10, p2: 20 } }, { points: { p1: 30, p2: 5 } }],
         players,
+        {},
       );
 
       expect(evaluation).toEqual({
@@ -124,7 +132,7 @@ describe('defineGame', () => {
     it('calls the rule functions in the order validate → score → totals → winners', () => {
       const { game, calls } = makeGame();
 
-      game.evaluate([{ points: { p1: 1, p2: 2 } }], players);
+      game.evaluate([{ points: { p1: 1, p2: 2 } }], players, {});
 
       // The second 'winners' is the peel that places the remaining player
       // (spec 003, research D2).
@@ -137,6 +145,7 @@ describe('defineGame', () => {
       const evaluation = game.evaluate(
         [{ points: { p1: 1, p2: 2 } }, { points: { p1: 3 } }, 'garbage'],
         players,
+        {},
       );
 
       expect(evaluation).toEqual({
@@ -154,7 +163,7 @@ describe('defineGame', () => {
         resolveWinners: () => ['p1'],
       });
 
-      const evaluation = game.evaluate([], players);
+      const evaluation = game.evaluate([], players, {});
 
       expect(evaluation).toMatchObject({
         ok: true,
@@ -178,7 +187,7 @@ describe('defineGame', () => {
     it('ranks every player by peeling the winners (normal case)', () => {
       const { game } = makeGame();
 
-      expect(game.evaluate([round(30, 10, 20, 0)], four)).toMatchObject({
+      expect(game.evaluate([round(30, 10, 20, 0)], four, {})).toMatchObject({
         positions: { p1: 1, p3: 2, p2: 3, p4: 4 },
       });
     });
@@ -186,7 +195,7 @@ describe('defineGame', () => {
     it('shares a position on a tie without skipping the next one (1, 1, 2)', () => {
       const { game } = makeGame();
 
-      expect(game.evaluate([round(30, 30, 10, 20)], four)).toMatchObject({
+      expect(game.evaluate([round(30, 30, 10, 20)], four, {})).toMatchObject({
         positions: { p1: 1, p2: 1, p4: 2, p3: 3 },
       });
     });
@@ -196,7 +205,7 @@ describe('defineGame', () => {
       const five: readonly PlayerRef[] = [...four, { id: 'p5', name: 'Eva' }];
 
       expect(
-        game.evaluate([{ points: { p1: 4, p2: 4, p3: 3, p4: 3, p5: 2 } }], five),
+        game.evaluate([{ points: { p1: 4, p2: 4, p3: 3, p4: 3, p5: 2 } }], five, {}),
       ).toMatchObject({
         positions: { p1: 1, p2: 1, p3: 2, p4: 2, p5: 3 },
       });
@@ -205,7 +214,7 @@ describe('defineGame', () => {
     it('puts everyone in first place when every total ties', () => {
       const { game } = makeGame();
 
-      expect(game.evaluate([round(5, 5, 5, 5)], four)).toMatchObject({
+      expect(game.evaluate([round(5, 5, 5, 5)], four, {})).toMatchObject({
         positions: { p1: 1, p2: 1, p3: 1, p4: 1 },
       });
     });
@@ -218,7 +227,7 @@ describe('defineGame', () => {
         },
       });
 
-      expect(game.evaluate([round(30, 10, 20, -5)], four)).toMatchObject({
+      expect(game.evaluate([round(30, 10, 20, -5)], four, {})).toMatchObject({
         winners: ['p4'],
         positions: { p4: 1, p2: 2, p3: 3, p1: 4 },
       });
@@ -230,7 +239,7 @@ describe('defineGame', () => {
     ])('throws when resolveWinners returns %s while peeling', (_label, winners) => {
       const { game } = makeGame({ resolveWinners: winners });
 
-      expect(() => game.evaluate([round(1, 2, 3, 4)], four)).toThrow(/game contract/);
+      expect(() => game.evaluate([round(1, 2, 3, 4)], four, {})).toThrow(/game contract/);
     });
   });
 
@@ -294,6 +303,78 @@ describe('defineGame', () => {
     });
   });
 
+  describe('settings (rev5, spec 011 FR-001, FR-003)', () => {
+    const lives: GameSetting = { id: 'x', label: 'Vidas iniciais', min: 1, max: 10, initial: 5 };
+
+    it('passes the declared settings through', () => {
+      expect(makeGame({ settings: [lives] }).game.settings).toEqual([lives]);
+    });
+
+    it('is an empty list when the game declares none', () => {
+      expect(makeGame().game.settings).toEqual([]);
+    });
+
+    it.each([
+      ['an empty id', [{ ...lives, id: '' }]],
+      ['an empty label', [{ ...lives, label: '' }]],
+      ['a duplicate id', [lives, { ...lives, label: 'Outra' }]],
+      ['a non-integer min', [{ ...lives, min: 1.5 }]],
+      ['a non-integer max', [{ ...lives, max: 9.5 }]],
+      ['a non-integer initial', [{ ...lives, initial: 4.5 }]],
+      ['min above max', [{ ...lives, min: 6, max: 4 }]],
+      ['initial below min', [{ ...lives, initial: 0 }]],
+      ['initial above max', [{ ...lives, initial: 11 }]],
+    ])('defineGame throws for %s', (_label, settings) => {
+      expect(() => makeGame({ settings })).toThrow(/setting/);
+    });
+
+    it('gives computeTotals the chosen value, and the default for a missing key', () => {
+      const { game } = makeGame({
+        settings: [lives],
+        computeTotals: (_scores, ps, settings) =>
+          Object.fromEntries(ps.map((p) => [p.id, settings?.x ?? 0])),
+      });
+
+      expect(game.evaluate([], players, { x: 3 })).toMatchObject({ totals: { p1: 3, p2: 3 } });
+      expect(game.evaluate([], players, {})).toMatchObject({ totals: { p1: 5, p2: 5 } });
+    });
+  });
+
+  describe('resolveSettings (rev5, spec 011 FR-010, FR-011)', () => {
+    const declared: readonly GameSetting[] = [
+      { id: 'x', label: 'Vidas iniciais', min: 1, max: 10, initial: 5 },
+      { id: 'y', label: 'Outra', min: 0, max: 2, initial: 0 },
+    ];
+
+    it('returns the defaults when nothing is stored', () => {
+      expect(resolveSettings(declared, undefined)).toEqual({ x: 5, y: 0 });
+    });
+
+    it('keeps stored values and fills a missing key with its default', () => {
+      expect(resolveSettings(declared, { x: 3 })).toEqual({ x: 3, y: 0 });
+    });
+
+    it('drops keys the game does not declare', () => {
+      expect(resolveSettings(declared, { x: 10, z: 9 })).toEqual({ x: 10, y: 0 });
+    });
+
+    it('returns an empty record for a game without settings', () => {
+      expect(resolveSettings([], undefined)).toEqual({});
+    });
+
+    it.each([
+      ['a number', 3],
+      ['null', null],
+      ['an array', [3]],
+      ['a fraction', { x: 0.5 }],
+      ['a value below min', { x: 0 }],
+      ['a value above max', { x: 11 }],
+      ['a string', { x: '3' }],
+    ])('returns null for %s', (_label, stored) => {
+      expect(resolveSettings(declared, stored)).toBeNull();
+    });
+  });
+
   describe('programming errors (FR-009a)', () => {
     it.each([
       ['a non-integer minPlayers', { minPlayers: 1.5 }],
@@ -316,7 +397,7 @@ describe('defineGame', () => {
     it.each(badScores)('evaluate throws when scoreRound returns %s (FR-001a)', (_label, score) => {
       const { game } = makeGame({ scoreRound: (_round, ps) => score(ps) });
 
-      expect(() => game.evaluate([{ points: { p1: 1, p2: 2 } }], players)).toThrow();
+      expect(() => game.evaluate([{ points: { p1: 1, p2: 2 } }], players, {})).toThrow();
     });
 
     it.each(badScores)(
@@ -324,7 +405,7 @@ describe('defineGame', () => {
       (_label, score) => {
         const { game } = makeGame({ computeTotals: (_scores, ps) => score(ps) });
 
-        expect(() => game.evaluate([{ points: { p1: 1, p2: 2 } }], players)).toThrow();
+        expect(() => game.evaluate([{ points: { p1: 1, p2: 2 } }], players, {})).toThrow();
       },
     );
 
@@ -332,7 +413,7 @@ describe('defineGame', () => {
       const { game } = makeGame({ validateRound: () => ({ ok: false, reasons: [] }) });
 
       expect(() => game.validateRound({}, players)).toThrow();
-      expect(() => game.evaluate([{}], players)).toThrow();
+      expect(() => game.evaluate([{}], players, {})).toThrow();
     });
   });
 });

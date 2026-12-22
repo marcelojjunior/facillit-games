@@ -5,10 +5,11 @@
  *
  * Reading never throws. Anything that does not pass the load validation of
  * specs/002-game-contract/data-model.md is discarded with a reason (FR-020,
- * FR-020a). No `any`, no casts: values stay `unknown` until a guard narrows
+ * FR-020a), plus the settings step of
+ * specs/011-configurable-starting-lives/data-model.md. No `any`, no casts: values stay `unknown` until a guard narrows
  * them (Principle V).
  */
-import type { Registry } from '../game/contract';
+import { resolveSettings, type Registry } from '../game/contract';
 import { checkName } from './match';
 import type { Match, MatchStatus, Player } from './types';
 
@@ -108,7 +109,11 @@ function discard(reason: DiscardReason): LoadResult {
   return { match: null, notice: { reason } };
 }
 
-/** The seven load steps of data-model.md, in order. Never throws. */
+/**
+ * The seven load steps of data-model.md, in order, with spec 011's settings
+ * step after the game lookup: absent settings get the defaults, a damaged
+ * value discards as `wrong_shape`. Never throws.
+ */
 export function parsePersistedState(raw: string | null, registry: Registry): LoadResult {
   if (raw === null) {
     return { match: null, notice: null };
@@ -147,9 +152,16 @@ export function parsePersistedState(raw: string | null, registry: Registry): Loa
     return discard('unknown_game');
   }
 
-  if (!game.evaluate(match.rounds, match.players).ok) {
+  // parseMatch accepted envelope.match, so it is a record here.
+  const stored = isRecord(envelope.match) ? envelope.match.settings : undefined;
+  const settings = resolveSettings(game.settings, stored);
+  if (settings === null) {
+    return discard('wrong_shape');
+  }
+
+  if (!game.evaluate(match.rounds, match.players, settings).ok) {
     return discard('invalid_round');
   }
 
-  return { match, notice: null };
+  return { match: game.settings.length === 0 ? match : { ...match, settings }, notice: null };
 }

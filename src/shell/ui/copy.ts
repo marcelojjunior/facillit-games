@@ -24,6 +24,8 @@ export const errorCopy: Record<MatchError['code'], string> = {
   player_not_found: 'Esse jogador não está mais na partida.',
   round_not_found: 'Essa rodada não existe mais.',
   invalid_draft: 'Não foi possível guardar a rodada. Tente de novo.',
+  setting_not_found: 'Essa opção não existe neste jogo.',
+  setting_out_of_range: 'Esse valor está fora do limite.',
   invalid_round: 'A rodada tem problemas.',
 };
 
@@ -124,4 +126,9 @@ export const labels = {
   themeToLight: 'Mudar para o tema claro',
   notSaved:
     'Não foi possível salvar neste aparelho. Se o app for fechado, a partida pode se perder.',
+  /** Spec 011: the − and + of a setting's counter, e.g. "Diminuir vidas iniciais". */
+  decrease: (label: string) => `Diminuir ${label.toLocaleLowerCase('pt-BR')}`,
+  increase: (label: string) => `Aumentar ${label.toLocaleLowerCase('pt-BR')}`,
+  /** Spec 011: a setting's value during the match, e.g. "Vidas iniciais: 3". */
+  settingValue: (label: string, value: number) => `${label}: ${value}`,
 } as const;

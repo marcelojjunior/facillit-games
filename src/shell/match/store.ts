@@ -67,6 +67,8 @@ export interface MatchStore {
   renamePlayer(playerId: string, name: string): OperationResult;
   removePlayer(playerId: string): OperationResult;
   movePlayer(playerId: string, direction: 'up' | 'down'): OperationResult;
+  /** Spec 011: in setup only. */
+  setSetting(settingId: string, value: number): OperationResult;
   start(): OperationResult;
   updateDraft(draft: unknown): OperationResult;
   confirmRound(input: unknown): OperationResult;
@@ -100,7 +102,7 @@ export function createMatchStore(options: MatchStoreOptions): MatchStore {
       return null;
     }
     const game = registry.get(next.gameId);
-    const evaluation = game?.evaluate(next.rounds, next.players);
+    const evaluation = game?.evaluate(next.rounds, next.players, next.settings ?? {});
     if (game === undefined || evaluation === undefined || !evaluation.ok) {
       // Unreachable: every stored or mutated match went through the game.
       throw new Error(`Match for "${next.gameId}" cannot be evaluated.`);
@@ -191,6 +193,7 @@ export function createMatchStore(options: MatchStoreOptions): MatchStore {
     renamePlayer: (id, name) => apply((m) => ops.renamePlayer(m, id, name, context)),
     removePlayer: (id) => apply((m) => ops.removePlayer(m, id, context)),
     movePlayer: (id, direction) => apply((m) => ops.movePlayer(m, id, direction, context)),
+    setSetting: (id, value) => apply((m) => ops.setSetting(m, id, value, context)),
     start: () => apply((m) => ops.start(m, context)),
     updateDraft: (draft) => apply((m) => ops.updateDraft(m, draft, context)),
     confirmRound: (input) => apply((m) => ops.confirmRound(m, input, context)),

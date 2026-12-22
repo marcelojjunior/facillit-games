@@ -13,7 +13,7 @@
  */
 import { useEffect } from 'react';
 
-import type { PlayerRef, RoundEntryProps } from '../../shell/game/contract';
+import type { PlayerRef, RoundEntryProps, SettingValues } from '../../shell/game/contract';
 import { cardsLabel, firstFrom, isRecord, nextRound, validateRound } from './rules';
 
 type Step = 'guess' | 'taken';
@@ -45,8 +45,13 @@ function livesLabel(lives: number): string {
 }
 
 /** Which round this is, and the draft as far as it can be read. */
-function read(value: unknown, rounds: readonly unknown[], players: readonly PlayerRef[]) {
-  const before = nextRound(rounds, players);
+function read(
+  value: unknown,
+  rounds: readonly unknown[],
+  players: readonly PlayerRef[],
+  settings: SettingValues,
+) {
+  const before = nextRound(rounds, players, settings);
   const roster = (ids: readonly string[]) => players.filter((player) => ids.includes(player.id));
 
   let fixing: readonly string[] | undefined;
@@ -82,8 +87,14 @@ function read(value: unknown, rounds: readonly unknown[], players: readonly Play
   return { draft, playing, starter, lives: before.lives, fixing: fixing !== undefined };
 }
 
-export default function RoundEntry({ players, value, rounds, onChange }: RoundEntryProps) {
-  const { draft, playing, starter, lives, fixing } = read(value, rounds, players);
+export default function RoundEntry({
+  players,
+  value,
+  rounds,
+  settings,
+  onChange,
+}: RoundEntryProps) {
+  const { draft, playing, starter, lives, fixing } = read(value, rounds, players, settings);
   const over = !fixing && playing.length <= 1;
 
   // Keep the stored draft in step with the match (research D5, D7): a past

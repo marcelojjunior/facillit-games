@@ -28,6 +28,12 @@ export const PlusIcon = () => (
   </Icon>
 );
 
+export const MinusIcon = () => (
+  <Icon>
+    <path d="M5 12h14" />
+  </Icon>
+);
+
 export const ArrowUpIcon = () => (
   <Icon>
     <path d="M6 15l6-6 6 6" />

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { testRegistry } from '../../../tests/fixtures/games/registry';
+import { settingsRegistry as registry } from '../../../tests/fixtures/games/with-lives';
 import { parsePersistedState, safeStorage, serializeState, STORAGE_KEY } from './persistence';
 import type { Match } from './types';
 
@@ -131,4 +132,39 @@ describe('persistence — bad data is discarded with a reason (US5, FR-020)', ()
       expect(parsePersistedState(withMatch({ draft }), testRegistry).notice).toBeNull();
     },
   );
+});
+
+describe('persistence — settings (spec 011)', () => {
+  const saved = { gameId: 'with-lives', status: 'setting_up', players, rounds: [] };
+
+  function load(settings: unknown) {
+    const stored = settings === undefined ? saved : { ...saved, settings };
+    return parsePersistedState(JSON.stringify({ schemaVersion: 1, match: stored }), registry);
+  }
+
+  it('round-trips the chosen value (FR-009)', () => {
+    const match: Match = { ...saved, status: 'setting_up', settings: { lives: 3 } };
+    expect(parsePersistedState(serializeState(match), registry)).toEqual({ match, notice: null });
+  });
+
+  it('loads a match saved without settings with the defaults, and no notice (FR-010, SC-003)', () => {
+    expect(load(undefined)).toEqual({ match: { ...saved, settings: { lives: 5 } }, notice: null });
+  });
+
+  it.each([[{ lives: 0 }], [{ lives: 11 }], [{ lives: 1.5 }], [{ lives: '3' }], [3], [null]])(
+    'discards %j as damaged (FR-011)',
+    (settings) => {
+      expect(load(settings)).toEqual({ match: null, notice: { reason: 'wrong_shape' } });
+    },
+  );
+
+  it('drops an undeclared key', () => {
+    expect(load({ lives: 7, speed: 2 }).match?.settings).toEqual({ lives: 7 });
+  });
+
+  it('keeps the saved shape of a game without settings', () => {
+    const loaded = parsePersistedState(serializeState(match), registry).match;
+    expect(loaded).toEqual(match);
+    expect(loaded).not.toHaveProperty('settings');
+  });
 });

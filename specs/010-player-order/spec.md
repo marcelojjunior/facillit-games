@@ -94,7 +94,10 @@ move Ana to the bottom; start; Bia is marked "Começa" in round 1.
   down" control. Each MUST swap the player with the neighbour in that
   direction.
 - **FR-002**: The first player's "move up" and the last player's "move down"
-  MUST be disabled (visible, not tappable).
+  MUST be disabled (visible, not tappable). Amended by
+  [spec 011](../011-configurable-starting-lives/spec.md) (third clarify pass):
+  the disabled arrow keeps focus (`aria-disabled`), so moving a player to an
+  end does not drop focus to the page.
 - **FR-003**: Moving MUST be allowed only while the match is in setup; it MUST
   be rejected in any other status, like the other setup operations.
 - **FR-004**: The order MUST be saved on every move (spec 003 FR-011, Principle
