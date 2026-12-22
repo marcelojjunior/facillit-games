@@ -42,14 +42,25 @@ describe('reorder players in setup (spec 010 US1)', () => {
     seed({ gameId: highestWins.id, status: 'setting_up', players, rounds: [] });
     let screen = await render(<MatchApp registry={testRegistry} />);
 
-    await expect.element(button(screen, `${labels.moveUp} Ana`)).toBeDisabled();
-    await expect.element(button(screen, `${labels.moveDown} Caio`)).toBeDisabled();
-    await expect.element(button(screen, `${labels.moveDown} Ana`)).toBeEnabled();
+    await expect
+      .element(button(screen, `${labels.moveUp} Ana`))
+      .toHaveAttribute('aria-disabled', 'true');
+    await expect
+      .element(button(screen, `${labels.moveDown} Caio`))
+      .toHaveAttribute('aria-disabled', 'true');
+    await expect
+      .element(button(screen, `${labels.moveDown} Ana`))
+      .toHaveAttribute('aria-disabled', 'false');
 
     await button(screen, `${labels.moveUp} Caio`).click();
     await button(screen, `${labels.moveUp} Caio`).click();
     await expect.poll(() => listed(screen)).toEqual(['Caio', 'Ana', 'Bia']);
-    await expect.element(button(screen, `${labels.moveUp} Caio`)).toBeDisabled();
+    await expect
+      .element(button(screen, `${labels.moveUp} Caio`))
+      .toHaveAttribute('aria-disabled', 'true');
+    expect(document.activeElement, 'focus stays on the arrow at the top').toBe(
+      button(screen, `${labels.moveUp} Caio`).element(),
+    );
     expect(stored().players.map((player) => player.name)).toEqual(['Caio', 'Ana', 'Bia']);
 
     await screen.unmount();

@@ -26,7 +26,11 @@ contract, not in the shell, and in a way that leaves MECHE-MECHE untouched.
 ### Session 2026-11-08
 
 - Q: How many lives does a player start with? → A: always 5; there is no
-  setting.
+  setting. **Superseded by
+  [spec 011](../011-configurable-starting-lives/spec.md)**: the group picks
+  the starting lives in setup (1 to 10, default 5). This replaces the 5 in
+  FR-005, FR-009, and the rematch edge case: a rematch now keeps the previous
+  starting lives, and "Nova partida" goes back to 5.
 - Q: How many players? → A: 2 to 10.
 - Q: Can the tricks taken in a round add up to more or less than the number of
   cards? → A: never more. Each trick is taken by the highest card; equal cards
@@ -85,7 +89,8 @@ round, and the winner equal those computed by hand.
 2. **Given** LEVA in setup, **When** players are added, **Then** at least 2 and
    at most 10 are accepted.
 3. **Given** a new match, **When** the first round shows, **Then** every player
-   has 5 lives and the round deals 1 card.
+   has 5 lives and the round deals 1 card. (Spec 011: the chosen starting
+   lives, 5 by default.)
 4. **Given** a round with no elimination, **When** the next round shows,
    **Then** it deals one card more than the one before (1, 2, 3, …, no
    ceiling).

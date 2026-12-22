@@ -5,7 +5,11 @@
  */
 import { useState } from 'react';
 
-import type { PlayerRef, RoundEntryComponent } from '../../../src/shell/game/contract';
+import type {
+  PlayerRef,
+  RoundEntryComponent,
+  SettingValues,
+} from '../../../src/shell/game/contract';
 
 interface HarnessProps {
   readonly Entry: RoundEntryComponent;
@@ -14,14 +18,24 @@ interface HarnessProps {
   readonly emitted: unknown[];
   /** Earlier confirmed rounds (spec 007 FR-002); none by default. */
   readonly rounds?: readonly unknown[];
+  /** The match's setting values (spec 011); none by default. */
+  readonly settings?: SettingValues;
 }
 
-export function RoundEntryHarness({ Entry, players, initial, emitted, rounds = [] }: HarnessProps) {
+export function RoundEntryHarness({
+  Entry,
+  players,
+  initial,
+  emitted,
+  rounds = [],
+  settings = {},
+}: HarnessProps) {
   const [value, setValue] = useState<unknown>(initial);
   return (
     <Entry
       players={players}
       rounds={rounds}
+      settings={settings}
       value={value}
       onChange={(next) => {
         emitted.push(next);

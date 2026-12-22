@@ -5,6 +5,11 @@
 **Breaking**: yes — every game must add `RoundEntry`. Today that is the two
 fixture games only.
 
+**Amended by** spec 011 ([game contract revision 5](../../011-configurable-starting-lives/contracts/game-contract-rev5.md)):
+`RoundEntryProps` gains `settings`, the match's chosen setting values with the
+defaults filled in, passed in progress and in the fix sheet. Games may ignore
+it.
+
 ## What a game writes now
 
 ```ts

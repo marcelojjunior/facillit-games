@@ -85,7 +85,7 @@ async function finishMatch(screen: Screen): Promise<void> {
 /** The winner screen shows what the game's own rules compute. */
 async function expectResultMatchesRules(screen: Screen, game: Game): Promise<void> {
   const match = storedMatch();
-  const evaluation = game.evaluate(match.rounds, match.players);
+  const evaluation = game.evaluate(match.rounds, match.players, {});
   if (!evaluation.ok) {
     throw new Error('Stored rounds do not evaluate.');
   }

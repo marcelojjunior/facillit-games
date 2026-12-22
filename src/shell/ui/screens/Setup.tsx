@@ -1,6 +1,7 @@
 /**
  * Setup: add, rename, and remove players within the game's limits (FR-003),
- * and move them up or down to set the match order (spec 010).
+ * move them up or down to set the match order (spec 010), and choose the
+ * game's settings with a − / + counter each (spec 011).
  */
 import { useState } from 'react';
 
@@ -8,7 +9,7 @@ import type { MatchStore, MatchView } from '../../match/store';
 import { errorCopy, headings, labels, missingPlayersCopy, rosterLimitCopy } from '../copy';
 import type { Act } from '../MatchApp';
 import { AbandonDialog } from '../parts/AbandonDialog';
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../parts/icons';
+import { ArrowDownIcon, ArrowUpIcon, MinusIcon, PlusIcon, TrashIcon } from '../parts/icons';
 import {
   iconButton,
   primaryButton,
@@ -25,6 +26,20 @@ interface SetupProps {
 }
 
 const MAX_NAME = 30;
+
+/**
+ * A step button that is off at a limit but keeps focus (spec 011, third
+ * clarify pass): `aria-disabled` instead of `disabled`, so reaching the minimum or
+ * maximum, or the top or bottom of the list, does not drop focus to the page.
+ */
+function stepButton(off: boolean, onClick: () => void) {
+  return {
+    'aria-disabled': off,
+    onClick: () => {
+      if (!off) onClick();
+    },
+  };
+}
 
 export function Setup({ view, store, act, error }: SetupProps) {
   const [name, setName] = useState('');
@@ -137,8 +152,7 @@ export function Setup({ view, store, act, error }: SetupProps) {
                 <button
                   type="button"
                   aria-label={`${labels.moveUp} ${player.name}`}
-                  disabled={index === 0}
-                  onClick={() => act(() => store.movePlayer(player.id, 'up'))}
+                  {...stepButton(index === 0, () => act(() => store.movePlayer(player.id, 'up')))}
                   className={`${smallIconButton} shrink-0`}
                 >
                   <ArrowUpIcon />
@@ -146,8 +160,9 @@ export function Setup({ view, store, act, error }: SetupProps) {
                 <button
                   type="button"
                   aria-label={`${labels.moveDown} ${player.name}`}
-                  disabled={index === count - 1}
-                  onClick={() => act(() => store.movePlayer(player.id, 'down'))}
+                  {...stepButton(index === count - 1, () =>
+                    act(() => store.movePlayer(player.id, 'down')),
+                  )}
                   className={`${smallIconButton} shrink-0`}
                 >
                   <ArrowDownIcon />
@@ -168,6 +183,58 @@ export function Setup({ view, store, act, error }: SetupProps) {
           )}
         </div>
       </div>
+
+      {game.settings.length > 0 && (
+        <div className="card-3d flex flex-col gap-3 p-4">
+          {game.settings.map((setting) => {
+            const value = match.settings?.[setting.id] ?? setting.initial;
+            const labelId = `setting-${setting.id}`;
+            return (
+              <div
+                key={setting.id}
+                role="group"
+                aria-labelledby={labelId}
+                className="flex items-center justify-between gap-3"
+              >
+                <span id={labelId} className="text-lg font-bold">
+                  {setting.label}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={labels.decrease(setting.label)}
+                    {...stepButton(value <= setting.min, () =>
+                      act(() => store.setSetting(setting.id, value - 1)),
+                    )}
+                    className={smallIconButton}
+                  >
+                    <MinusIcon />
+                  </button>
+                  {/* Announced as "{label}: {value}" (labels.settingValue); only the number shows. */}
+                  <output
+                    aria-live="polite"
+                    aria-atomic="true"
+                    className="min-w-8 text-center text-2xl font-extrabold tabular-nums"
+                  >
+                    <span className="sr-only">{setting.label}: </span>
+                    {value}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label={labels.increase(setting.label)}
+                    {...stepButton(value >= setting.max, () =>
+                      act(() => store.setSetting(setting.id, value + 1)),
+                    )}
+                    className={smallIconButton}
+                  >
+                    <PlusIcon />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex flex-col gap-4">
         <button

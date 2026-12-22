@@ -52,6 +52,20 @@ describe('LEVA RoundEntry', () => {
     expect(submitControls(screen.container)).toEqual([]);
   });
 
+  it('counts the lives from the chosen starting lives (spec 011, FR-012)', async () => {
+    const screen = await render(
+      <RoundEntryHarness
+        Entry={RoundEntry}
+        players={three}
+        settings={{ startingLives: 3 }}
+        emitted={[]}
+      />,
+    );
+    await expect.element(screen.getByTestId('leva-cards')).toHaveTextContent('1 carta');
+    expect(screen.getByText('3 vidas').elements()).toHaveLength(3);
+    expect(screen.getByText('5 vidas').elements()).toHaveLength(0);
+  });
+
   it('deals one more card after rounds with nobody out, with buttons 0 to cards', async () => {
     const rounds = [
       { cards: 1, guesses: zeros(everyone), taken: zeros(everyone) },

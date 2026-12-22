@@ -25,6 +25,10 @@ interface StorageEventSource {
 
 Creating the store reads storage once and applies the load validation of
 [data-model.md](../data-model.md#load-validation-order-fr-020). It never throws.
+Spec 011 adds one load step after the game lookup: the saved `settings` go
+through `resolveSettings`; absent ones get the game's defaults, a damaged
+value discards the match as `wrong_shape`
+([data-model of spec 011](../../011-configurable-starting-lives/data-model.md)).
 It must only be called in the browser (FR-024): Phase 4 creates it inside a
 `client:only` island.
 
@@ -86,6 +90,7 @@ type MatchError =
 | `renamePlayer` | `playerId: string, name: string` |
 | `removePlayer` | `playerId: string` |
 | `movePlayer` | `playerId: string, direction: 'up' \| 'down'` (setup only; added by spec 010) |
+| `setSetting` | `settingId: string, value: number` (setup only; added by spec 011; errors `setting_not_found`, `setting_out_of_range`) |
 | `start` | — |
 | `updateDraft` | `draft: unknown` (must be JSON-serializable) |
 | `confirmRound` | `input: unknown` |
@@ -96,7 +101,10 @@ type MatchError =
 | `discardMatch` | — |
 
 Allowed states and error codes per operation: [data-model.md — State
-transitions](../data-model.md#state-transitions). Any operation other than
+transitions](../data-model.md#state-transitions). Spec 011 adds the optional
+`Match.settings` (the chosen values, only for a game that declares settings):
+`createMatch` stores the defaults, `createRematch` copies them, and every
+other operation keeps them. Any operation other than
 `createMatch` with no match fails with `no_match`.
 
 ### Guarantees
