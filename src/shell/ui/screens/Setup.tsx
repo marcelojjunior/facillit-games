@@ -2,6 +2,9 @@
  * Setup: add, rename, and remove players within the game's limits (FR-003),
  * move them up or down to set the match order (spec 010), and choose the
  * game's settings with a − / + counter each (spec 011).
+ *
+ * Spec 012 FR-005: in two columns, players on the left; settings and the
+ * actions on the right, at the top.
  */
 import { useState } from 'react';
 
@@ -51,8 +54,8 @@ export function Setup({ view, store, act, error }: SetupProps) {
   const missing = game.minPlayers - count;
 
   return (
-    <section className="flex flex-col gap-5 pb-8">
-      <div>
+    <section className="flex flex-col gap-5 pb-8 two-col:mx-auto two-col:grid two-col:max-w-4xl two-col:grid-cols-2 two-col:items-start">
+      <div className="two-col:col-span-2">
         <h1 className="text-display font-extrabold">{headings.setup}</h1>
         <p className="text-lg font-bold">
           {game.name} · {rosterLimitCopy(game.minPlayers, game.maxPlayers)}
@@ -184,71 +187,73 @@ export function Setup({ view, store, act, error }: SetupProps) {
         </div>
       </div>
 
-      {game.settings.length > 0 && (
-        <div className="card-3d flex flex-col gap-3 p-4">
-          {game.settings.map((setting) => {
-            const value = match.settings?.[setting.id] ?? setting.initial;
-            const labelId = `setting-${setting.id}`;
-            return (
-              <div
-                key={setting.id}
-                role="group"
-                aria-labelledby={labelId}
-                className="flex items-center justify-between gap-3"
-              >
-                <span id={labelId} className="text-lg font-bold">
-                  {setting.label}
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label={labels.decrease(setting.label)}
-                    {...stepButton(value <= setting.min, () =>
-                      act(() => store.setSetting(setting.id, value - 1)),
-                    )}
-                    className={smallIconButton}
-                  >
-                    <MinusIcon />
-                  </button>
-                  {/* Announced as "{label}: {value}" (labels.settingValue); only the number shows. */}
-                  <output
-                    aria-live="polite"
-                    aria-atomic="true"
-                    className="min-w-8 text-center text-2xl font-extrabold tabular-nums"
-                  >
-                    <span className="sr-only">{setting.label}: </span>
-                    {value}
-                  </output>
-                  <button
-                    type="button"
-                    aria-label={labels.increase(setting.label)}
-                    {...stepButton(value >= setting.max, () =>
-                      act(() => store.setSetting(setting.id, value + 1)),
-                    )}
-                    className={smallIconButton}
-                  >
-                    <PlusIcon />
-                  </button>
+      <div className="flex flex-col gap-5">
+        {game.settings.length > 0 && (
+          <div className="card-3d flex flex-col gap-3 p-4">
+            {game.settings.map((setting) => {
+              const value = match.settings?.[setting.id] ?? setting.initial;
+              const labelId = `setting-${setting.id}`;
+              return (
+                <div
+                  key={setting.id}
+                  role="group"
+                  aria-labelledby={labelId}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <span id={labelId} className="text-lg font-bold">
+                    {setting.label}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label={labels.decrease(setting.label)}
+                      {...stepButton(value <= setting.min, () =>
+                        act(() => store.setSetting(setting.id, value - 1)),
+                      )}
+                      className={smallIconButton}
+                    >
+                      <MinusIcon />
+                    </button>
+                    {/* Announced as "{label}: {value}" (labels.settingValue); only the number shows. */}
+                    <output
+                      aria-live="polite"
+                      aria-atomic="true"
+                      className="min-w-8 text-center text-2xl font-extrabold tabular-nums"
+                    >
+                      <span className="sr-only">{setting.label}: </span>
+                      {value}
+                    </output>
+                    <button
+                      type="button"
+                      aria-label={labels.increase(setting.label)}
+                      {...stepButton(value >= setting.max, () =>
+                        act(() => store.setSetting(setting.id, value + 1)),
+                      )}
+                      className={smallIconButton}
+                    >
+                      <PlusIcon />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
 
-      <div className="flex flex-col gap-4">
-        <button
-          type="button"
-          data-testid="start-match"
-          disabled={missing > 0 || count > game.maxPlayers}
-          onClick={() => act(() => store.start())}
-          className={`${primaryButton} min-h-14 text-xl`}
-        >
-          {labels.start}
-        </button>
-        <button type="button" onClick={() => setAbandoning(true)} className={secondaryButton}>
-          {labels.abandon}
-        </button>
+        <div className="flex flex-col gap-4">
+          <button
+            type="button"
+            data-testid="start-match"
+            disabled={missing > 0 || count > game.maxPlayers}
+            onClick={() => act(() => store.start())}
+            className={`${primaryButton} min-h-14 text-xl`}
+          >
+            {labels.start}
+          </button>
+          <button type="button" onClick={() => setAbandoning(true)} className={secondaryButton}>
+            {labels.abandon}
+          </button>
+        </div>
       </div>
 
       <AbandonDialog

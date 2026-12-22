@@ -15,6 +15,14 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /*
+ * Layouts (specs/012-responsive-layout/contracts/layout.md). Two columns need
+ * width AND height, so a phone in landscape keeps the single column; `short`
+ * only compacts the confirm bar there. Refinements from 1024 px: `two-col:lg:`.
+ */
+@custom-variant two-col (@media (width >= 40rem) and (height >= 30rem));
+@custom-variant short (@media (width >= 40rem) and (height < 30rem));
+
+/*
  * Baloo 2, variable 400-800, Latin subset (every Portuguese letter), served
  * by the app itself: no font host at runtime (spec 004 research D1,
  * Principle I). License: src/assets/fonts/OFL.txt.
@@ -118,6 +126,19 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * Focus never hides behind the confirm bar (WCAG 2.4.11, spec 012 research
+   * D3): scrolling a control into view leaves room for the bar, taller when it
+   * lists problems.
+   */
+  html:has([data-confirm-bar]) {
+    scroll-padding-bottom: 7rem;
+  }
+
+  html:has([data-confirm-bar][data-problems]) {
+    scroll-padding-bottom: 18rem;
   }
 
   dialog::backdrop {

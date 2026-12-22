@@ -79,6 +79,11 @@ function (programming error otherwise, like the other static fields).
 7. **Tested.** Each `RoundEntry` has a browser test: renders an empty value,
    renders a valid value, renders garbage without throwing, and emits a value
    that the game's own `validateRound` accepts after a normal interaction.
+8. **Width.** The entry runs in a size container (`container-type:
+   inline-size`) about 296–656 px wide (up to about 632 px in the fix
+   dialog). It may use container variants (`@xl:` and so on) and must not use
+   viewport breakpoints (`sm:`, `lg:`, `two-col:`). No `GameDefinition`
+   change (spec 012 FR-018, FR-022; specs/012-responsive-layout/contracts/layout.md).
 
 ## `Evaluation.positions`
 

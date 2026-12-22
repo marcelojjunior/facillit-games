@@ -68,6 +68,15 @@ describe('static artifact', () => {
     expect(html).toContain('lang="pt-BR"');
   });
 
+  it('gives the loading frame header the app frame width (spec 012 FR-003)', () => {
+    const html = readFileSync(indexHtmlPath, 'utf8');
+    const frame = html.slice(html.indexOf(FALLBACK_MARKER));
+    const header = /<header[^>]*class="([^"]*)"/.exec(frame)?.[1]?.split(/\s+/) ?? [];
+
+    expect(header).toContain('max-w-md');
+    expect(header).toContain('two-col:max-w-6xl');
+  });
+
   it('contains no screen copy, which only the island renders', () => {
     const html = readFileSync(indexHtmlPath, 'utf8');
     const copy = [...Object.values(errorCopy), ...Object.values(headings)];
