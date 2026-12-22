@@ -5,6 +5,7 @@
  * rematch, and shows during the match. The real app at 360×640.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 
 import * as lowestRules from '../../../tests/fixtures/games/lowest-wins/rules';
@@ -86,26 +87,73 @@ beforeEach(() => {
 });
 
 describe('setting counter in setup (FR-002, FR-004, FR-005)', () => {
-  it('shows the default between labelled buttons, disabled at the limits', async () => {
+  it('shows the default between labelled buttons, off at the limits', async () => {
     seed({ gameId: 'rev-five', status: 'setting_up', players, rounds: [] });
     const screen = await render(<MatchApp registry={createRegistry([game()])} />);
 
-    await expect.element(counterValue(screen)).toHaveTextContent('2');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 2));
+    expect(counterValue(screen).element().getAttribute('aria-atomic')).toBe('true');
     expect(counterValue(screen).element().tagName).toBe('OUTPUT');
     expect(counterValue(screen).element().getAttribute('aria-live')).toBe('polite');
     expect(labels.decrease(LEVEL.label)).toBe('Diminuir nível');
     expect(labels.increase(LEVEL.label)).toBe('Aumentar nível');
 
     await decrease(screen).click();
-    await expect.element(counterValue(screen)).toHaveTextContent('1');
-    await expect.element(decrease(screen)).toBeDisabled();
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 1));
+    await expect.element(decrease(screen)).toHaveAttribute('aria-disabled', 'true');
 
     await increase(screen).click();
     await increase(screen).click();
     await increase(screen).click();
-    await expect.element(counterValue(screen)).toHaveTextContent('4');
-    await expect.element(increase(screen)).toBeDisabled();
-    await expect.element(decrease(screen)).toBeEnabled();
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 4));
+    await expect.element(increase(screen)).toHaveAttribute('aria-disabled', 'true');
+    await expect.element(decrease(screen)).toHaveAttribute('aria-disabled', 'false');
+  });
+
+  it('keeps focus on the button at each limit, and a press there does nothing (spec 011 third clarify pass)', async () => {
+    seed({ gameId: 'rev-five', status: 'setting_up', players, rounds: [] });
+    const screen = await render(<MatchApp registry={createRegistry([game()])} />);
+
+    (decrease(screen).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 1));
+    expect(document.activeElement, 'focus stays at the minimum').toBe(decrease(screen).element());
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 1));
+    expect(screen.container.querySelector('[role="alert"]')).toBeNull();
+
+    (increase(screen).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}{Enter}{Enter}');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 4));
+    expect(document.activeElement, 'focus stays at the maximum').toBe(increase(screen).element());
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 4));
+    expect(screen.container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('announces the value with the setting label, not the number alone (spec 011 third clarify pass)', async () => {
+    seed({ gameId: 'rev-five', status: 'setting_up', players, rounds: [] });
+    const screen = await render(<MatchApp registry={createRegistry([game()])} />);
+
+    await increase(screen).click();
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 3));
+    expect(counterValue(screen).element().textContent).toBe('Nível: 3');
   });
 
   it('starts with the chosen value: entry and totals use it, and the counter is gone (FR-003, FR-006, FR-008)', async () => {
@@ -113,7 +161,9 @@ describe('setting counter in setup (FR-002, FR-004, FR-005)', () => {
     const screen = await render(<MatchApp registry={createRegistry([game()])} />);
 
     await increase(screen).click();
-    await expect.element(counterValue(screen)).toHaveTextContent('3');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 3));
     await screen.getByTestId('start-match').click();
 
     await expect
@@ -165,11 +215,15 @@ describe('the choice holds for the whole match (US2)', () => {
     seed({ gameId: 'rev-five', status: 'setting_up', players, rounds: [] });
     let screen = await render(<MatchApp registry={createRegistry([game()])} />);
     await increase(screen).click();
-    await expect.element(counterValue(screen)).toHaveTextContent('3');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 3));
 
     await screen.unmount();
     screen = await render(<MatchApp registry={createRegistry([game()])} />);
-    await expect.element(counterValue(screen)).toHaveTextContent('3');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 3));
   });
 
   it('computes the standings and a fixed round from the saved value (US2-2, US2-3)', async () => {
@@ -227,7 +281,9 @@ describe('the choice holds for the whole match (US2)', () => {
     await screen.getByTestId('confirm-finish').click();
 
     await screen.getByTestId('rematch').click();
-    await expect.element(counterValue(screen)).toHaveTextContent('3');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 3));
     await expect.element(screen.getByText('Ana', { exact: true })).toBeVisible();
     await expect.element(screen.getByText('Bia', { exact: true })).toBeVisible();
 
@@ -236,7 +292,9 @@ describe('the choice holds for the whole match (US2)', () => {
     await screen.getByTestId('confirm-finish').click();
     await screen.getByTestId('new-match').click();
     await screen.getByTestId('game-option').click();
-    await expect.element(counterValue(screen)).toHaveTextContent('2');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 2));
   });
 });
 
@@ -277,7 +335,9 @@ describe('the value shows during the match (FR-008b, US2-6)', () => {
   it('shows no line in setup or on the results screen', async () => {
     seed({ gameId: 'rev-five', status: 'setting_up', players, rounds: [], settings: { level: 3 } });
     const screen = await render(<MatchApp registry={createRegistry([game()])} />);
-    await expect.element(counterValue(screen)).toHaveTextContent('3');
+    await expect
+      .element(counterValue(screen))
+      .toHaveTextContent(labels.settingValue(LEVEL.label, 3));
     expect(settingLines(screen)).toEqual([]);
 
     await screen.getByTestId('start-match').click();

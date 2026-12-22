@@ -27,6 +27,20 @@ interface SetupProps {
 
 const MAX_NAME = 30;
 
+/**
+ * A step button that is off at a limit but keeps focus (spec 011, third
+ * clarify pass): `aria-disabled` instead of `disabled`, so reaching the minimum or
+ * maximum, or the top or bottom of the list, does not drop focus to the page.
+ */
+function stepButton(off: boolean, onClick: () => void) {
+  return {
+    'aria-disabled': off,
+    onClick: () => {
+      if (!off) onClick();
+    },
+  };
+}
+
 export function Setup({ view, store, act, error }: SetupProps) {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
@@ -138,8 +152,7 @@ export function Setup({ view, store, act, error }: SetupProps) {
                 <button
                   type="button"
                   aria-label={`${labels.moveUp} ${player.name}`}
-                  disabled={index === 0}
-                  onClick={() => act(() => store.movePlayer(player.id, 'up'))}
+                  {...stepButton(index === 0, () => act(() => store.movePlayer(player.id, 'up')))}
                   className={`${smallIconButton} shrink-0`}
                 >
                   <ArrowUpIcon />
@@ -147,8 +160,9 @@ export function Setup({ view, store, act, error }: SetupProps) {
                 <button
                   type="button"
                   aria-label={`${labels.moveDown} ${player.name}`}
-                  disabled={index === count - 1}
-                  onClick={() => act(() => store.movePlayer(player.id, 'down'))}
+                  {...stepButton(index === count - 1, () =>
+                    act(() => store.movePlayer(player.id, 'down')),
+                  )}
                   className={`${smallIconButton} shrink-0`}
                 >
                   <ArrowDownIcon />
@@ -189,23 +203,28 @@ export function Setup({ view, store, act, error }: SetupProps) {
                   <button
                     type="button"
                     aria-label={labels.decrease(setting.label)}
-                    disabled={value <= setting.min}
-                    onClick={() => act(() => store.setSetting(setting.id, value - 1))}
+                    {...stepButton(value <= setting.min, () =>
+                      act(() => store.setSetting(setting.id, value - 1)),
+                    )}
                     className={smallIconButton}
                   >
                     <MinusIcon />
                   </button>
+                  {/* Announced as "{label}: {value}" (labels.settingValue); only the number shows. */}
                   <output
                     aria-live="polite"
+                    aria-atomic="true"
                     className="min-w-8 text-center text-2xl font-extrabold tabular-nums"
                   >
+                    <span className="sr-only">{setting.label}: </span>
                     {value}
                   </output>
                   <button
                     type="button"
                     aria-label={labels.increase(setting.label)}
-                    disabled={value >= setting.max}
-                    onClick={() => act(() => store.setSetting(setting.id, value + 1))}
+                    {...stepButton(value >= setting.max, () =>
+                      act(() => store.setSetting(setting.id, value + 1)),
+                    )}
                     className={smallIconButton}
                   >
                     <PlusIcon />

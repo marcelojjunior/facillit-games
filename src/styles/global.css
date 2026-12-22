@@ -162,14 +162,15 @@
       box-shadow 0.08s ease;
   }
 
-  .btn-3d:active:not(:disabled) {
+  .btn-3d:active:not(:disabled, [aria-disabled='true']) {
     transform: translateY(0.2rem);
     box-shadow:
       0 0.1rem 0 var(--btn-edge),
       inset 0 2px 0 rgb(255 255 255 / 0.4);
   }
 
-  .btn-3d:disabled {
+  .btn-3d:disabled,
+  .btn-3d[aria-disabled='true'] {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -241,7 +242,7 @@
       0 0.3rem 0 var(--btn-edge);
   }
 
-  .btn-plain:active:not(:disabled) {
+  .btn-plain:active:not(:disabled, [aria-disabled='true']) {
     box-shadow:
       inset 0 0 0 2px var(--btn-edge),
       0 0.1rem 0 var(--btn-edge);
