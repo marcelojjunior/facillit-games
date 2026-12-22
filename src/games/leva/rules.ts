@@ -1,7 +1,8 @@
 /**
  * LEVA rules (specs/007-leva, data-model.md): every player starts with the
- * chosen starting lives (spec 011; 1 to 10, default 5); in each round each player guesses how many tricks they will take and
- * loses the difference to what they took; at 0 lives or fewer a player is out,
+ * chosen starting lives (spec 011; 1 to 10, default 5); in each round each
+ * player guesses how many tricks they will take and loses the difference to
+ * what they took; at 0 lives or fewer a player is out,
  * keeping the real balance (it can go below 0); the most lives win.
  *
  * Pure (Principle III): no DOM, storage, clock, or randomness; input stays
@@ -18,7 +19,7 @@ import type {
 } from '../../shell/game/contract';
 
 /** The group picks it in setup (spec 011). */
-export const STARTING_LIVES: GameSetting = {
+export const STARTING_LIVES_SETTING: GameSetting = {
   id: 'startingLives',
   label: 'Vidas iniciais',
   min: 1,
@@ -28,7 +29,7 @@ export const STARTING_LIVES: GameSetting = {
 
 /** The chosen starting lives, or the default when none is given. */
 export function startingLives(settings: SettingValues = {}): number {
-  return settings[STARTING_LIVES.id] ?? STARTING_LIVES.initial;
+  return settings[STARTING_LIVES_SETTING.id] ?? STARTING_LIVES_SETTING.initial;
 }
 
 /** One round as stored: its cards, and the guess and result of each player who played it. */

@@ -10,7 +10,7 @@ import {
   computeTotals,
   resolveWinners,
   scoreRound,
-  STARTING_LIVES,
+  STARTING_LIVES_SETTING,
   validateRound,
   type LevaRound,
 } from './rules';
@@ -27,5 +27,5 @@ export default defineGame<LevaRound>({
   RoundEntry,
   Icon,
   unit: { one: 'vida', other: 'vidas' },
-  settings: [STARTING_LIVES],
+  settings: [STARTING_LIVES_SETTING],
 });
