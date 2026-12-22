@@ -63,8 +63,8 @@
 
 ## Third clarify pass (2026-12-22)
 
-- [ ] CHK031 Is it required that the button reaching a limit keeps focus (disabled in look and effect, not removed from the tab order), and does the same rule cover the setup's reorder arrows? [Completeness, Spec §FR-007, §Clarifications third pass, spec 010 §FR-002]
-- [ ] CHK032 Is the announced text on a value change specified as "{label}: {value}" from the setting's label, without naming a game? [Clarity, Spec §FR-007, constitution II]
+- [x] CHK031 Is it required that the button reaching a limit keeps focus (disabled in look and effect, not removed from the tab order), and does the same rule cover the setup's reorder arrows? [Completeness, Spec §FR-007, §Clarifications third pass, spec 010 §FR-002]
+- [x] CHK032 Is the announced text on a value change specified as "{label}: {value}" from the setting's label, without naming a game? [Clarity, Spec §FR-007, constitution II]
 
 ## Notes
 
