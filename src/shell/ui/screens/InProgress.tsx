@@ -93,6 +93,7 @@ export function InProgress({ view, store, act, error, reasons }: InProgressProps
         <RoundEntry
           players={match.players}
           rounds={match.rounds}
+          settings={match.settings ?? {}}
           value={match.draft}
           onChange={(value) => act(() => store.updateDraft(value))}
           reasons={reasons}

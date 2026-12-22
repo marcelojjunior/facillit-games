@@ -37,12 +37,19 @@ readonly settings: readonly GameSetting[];  // Game ([] when absent)
 readonly computeTotals: (
   roundScores: readonly Scores[],
   players: readonly PlayerRef[],
-  settings: SettingValues,
+  settings?: SettingValues,
 ) => Scores;
 ```
 
-- `settings` has every declared id (missing ones filled with `initial` by
-  `defineGame`). Games without settings may keep a two-parameter function.
+- `evaluate` always passes `settings`, with every declared id (missing ones
+  filled with `initial` by `defineGame`). Games without settings may keep a
+  two-parameter function.
+- Optional in the type (implementation note): MECHE-MECHE and the fixture
+  games annotate their `computeTotals` with this type and their own tests call
+  it with two arguments. A required parameter would force edits in
+  `src/games/meche-meche/`, which must stay untouched. A game with settings
+  reads its value with a fallback to its `initial`, which
+  `noUncheckedIndexedAccess` requires anyway.
 
 ## Game.evaluate
 

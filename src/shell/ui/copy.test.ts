@@ -22,6 +22,8 @@ const ALL_ERROR_CODES: Record<MatchError['code'], true> = {
   player_not_found: true,
   round_not_found: true,
   invalid_draft: true,
+  setting_not_found: true,
+  setting_out_of_range: true,
   invalid_round: true,
 };
 

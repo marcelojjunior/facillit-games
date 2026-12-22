@@ -170,6 +170,7 @@ describe('computeTotals (FR-009)', () => {
     const evaluation = leva.evaluate(
       [round(8, { [ana]: 0, [bia]: 6, [caio]: 8 }, { [ana]: 0, [bia]: 0, [caio]: 0 })],
       three,
+      {},
     );
     expect(evaluation).toMatchObject({
       totals: { [ana]: 5, [bia]: -1, [caio]: -3 },

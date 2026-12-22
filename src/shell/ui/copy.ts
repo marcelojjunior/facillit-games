@@ -24,6 +24,8 @@ export const errorCopy: Record<MatchError['code'], string> = {
   player_not_found: 'Esse jogador não está mais na partida.',
   round_not_found: 'Essa rodada não existe mais.',
   invalid_draft: 'Não foi possível guardar a rodada. Tente de novo.',
+  setting_not_found: 'Essa opção não existe neste jogo.',
+  setting_out_of_range: 'Esse valor está fora do limite.',
   invalid_round: 'A rodada tem problemas.',
 };
 

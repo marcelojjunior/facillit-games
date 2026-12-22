@@ -32,12 +32,12 @@ Phase 4.
 
 ## Phase 2: Foundational — contract rev5, match, persistence, store (blocks every story)
 
-- [ ] T002 Write failing tests in `src/shell/game/contract.test.ts`, `describe('settings (rev5)')` (FR-001, FR-003):
+- [x] T002 Write failing tests in `src/shell/game/contract.test.ts`, `describe('settings (rev5)')` (FR-001, FR-003):
   - each invalid declaration throws: empty id, empty label, duplicate id, non-integer `min`/`max`/`initial`, `min > max`, `initial` outside `[min, max]`;
   - `Game.settings` passes through, and is `[]` when absent;
   - `evaluate(rounds, players, { x: 3 })` gives `computeTotals` 3, and `{}` gives the default;
   - `resolveSettings` returns the defaults for `undefined`, `null` for a non-object, the default for a missing key, `null` for 0.5 / below `min` / above `max` / a string, and drops undeclared keys.
-- [ ] T003 Implement contract rev5 in `src/shell/game/contract.ts` per [contracts/game-contract-rev5.md](./contracts/game-contract-rev5.md). Update the module doc comment (spec 011).
+- [x] T003 Implement contract rev5 in `src/shell/game/contract.ts` per [contracts/game-contract-rev5.md](./contracts/game-contract-rev5.md). Update the module doc comment (spec 011).
   - `GameSetting`, `SettingValues`, `GameDefinition.settings?`, `Game.settings`.
   - `computeTotals` third parameter; required `settings` on `evaluate`; `RoundEntryProps.settings`; exported `resolveSettings`.
   - Update every caller the compiler lists:
@@ -46,25 +46,25 @@ Phase 4.
     - a `settings` prop (default `{}`) in `tests/fixtures/games/round-entry-harness.tsx`;
     - `settings: []` in `stubGame` of `src/games/registry.test.ts`.
   - Make T002 pass.
-- [ ] T004 Write failing tests in `src/shell/match/match.test.ts`, with an inline test game declaring one setting (`defineGame`, as in `src/shell/ui/contract-rev4.browser.test.tsx`):
+- [x] T004 Write failing tests in `src/shell/match/match.test.ts`, with an inline test game declaring one setting (`defineGame`, as in `src/shell/ui/contract-rev4.browser.test.tsx`):
   - `createMatch` stores the defaults; a game without settings stores no `settings` field;
   - `setSetting`: in setup sets the value; `in_progress` and `finished` → `invalid_status`; unknown id → `setting_not_found`; non-integer, below `min`, above `max` → `setting_out_of_range`; no match → `no_match`;
   - `addPlayer`, `removePlayer`, `movePlayer`, `start` keep `settings`;
   - `createRematch` after a match played with a changed value (e.g. 3) stores that value, with the same players (FR-008a); `setSetting` still works on the rematch in setup;
   - `createMatch` after that finished match stores the defaults (FR-008a, "Nova partida").
-- [ ] T005 Implement in `src/shell/match/types.ts` (`Match.settings?`, codes `setting_not_found`, `setting_out_of_range`) and `src/shell/match/match.ts` (`setSetting(match, settingId, value, context)` with `guard(match, ['setting_up'], context)`; defaults in `createMatch`, through `resolveSettings(game.settings, undefined)`, only when the game declares settings; `createRematch` copies `settings` when present, like `players`). Add Portuguese `errorCopy` for both codes in `src/shell/ui/copy.ts`. Make T004 pass.
-- [ ] T006 Write failing tests in `src/shell/match/persistence.test.ts` with the same inline game:
+- [x] T005 Implement in `src/shell/match/types.ts` (`Match.settings?`, codes `setting_not_found`, `setting_out_of_range`) and `src/shell/match/match.ts` (`setSetting(match, settingId, value, context)` with `guard(match, ['setting_up'], context)`; defaults in `createMatch`, through `resolveSettings(game.settings, undefined)`, only when the game declares settings; `createRematch` copies `settings` when present, like `players`). Add Portuguese `errorCopy` for both codes in `src/shell/ui/copy.ts`. Make T004 pass.
+- [x] T006 Write failing tests in `src/shell/match/persistence.test.ts` with the same inline game:
   - a payload without `settings` loads with the defaults and `notice: null` (FR-010, SC-003);
   - `settings: { x: 0 }` (out of range), `{ x: 1.5 }`, and `settings: 3` discard with `wrong_shape` (FR-011);
   - an undeclared key is dropped;
   - for a game without settings, serialize → parse gives a match with no `settings` field (saved shape unchanged).
-- [ ] T007 Implement the load step in `src/shell/match/persistence.ts` per data-model.md:
+- [x] T007 Implement the load step in `src/shell/match/persistence.ts` per data-model.md:
   - `parseMatch` keeps the raw `settings`;
   - after `unknown_game`, `resolveSettings`, and `null` → `discard('wrong_shape')`;
   - attach only when `game.settings` is not empty;
   - pass the values to `evaluate`.
   - Update the "load steps" doc comment. Make T006 pass.
-- [ ] T008 Add `setSetting(settingId, value)` to `MatchStore` in `src/shell/match/store.ts`, through `apply` like `movePlayer`; `toView` passes `next.settings ?? {}` to `evaluate`. In `src/shell/match/store.test.ts`, add a `setSetting` step before `start` in the reload test (FR-009), and a case where a `setSetting` written by another store instance reaches this one through the storage event (spec Edge Cases, "another tab").
+- [x] T008 Add `setSetting(settingId, value)` to `MatchStore` in `src/shell/match/store.ts`, through `apply` like `movePlayer`; `toView` passes `next.settings ?? {}` to `evaluate`. In `src/shell/match/store.test.ts`, add a `setSetting` step before `start` in the reload test (FR-009), and a case where a `setSetting` written by another store instance reaches this one through the storage event (spec Edge Cases, "another tab").
 
 **Checkpoint**: gate green; MECHE-MECHE and the fixture games compile unchanged.
 

@@ -1,7 +1,7 @@
 /**
  * Match model (specs/002-game-contract/data-model.md).
  */
-import type { PlayerRef, RoundRejection } from '../game/contract';
+import type { PlayerRef, RoundRejection, SettingValues } from '../game/contract';
 
 /**
  * A participant. `id` is opaque, assigned on add, never changes (research D5).
@@ -23,6 +23,11 @@ export interface Match {
   readonly rounds: readonly unknown[];
   /** The round being filled in; only while in progress (FR-018a). */
   readonly draft?: unknown;
+  /**
+   * Chosen setting values, every declared id present; only for a game that
+   * declares settings, and changed only in setup (spec 011, research D2).
+   */
+  readonly settings?: SettingValues;
 }
 
 export type MatchErrorCode =
@@ -39,7 +44,9 @@ export type MatchErrorCode =
   | 'duplicate_name'
   | 'player_not_found'
   | 'round_not_found'
-  | 'invalid_draft';
+  | 'invalid_draft'
+  | 'setting_not_found'
+  | 'setting_out_of_range';
 
 export type MatchError =
   | { readonly code: 'invalid_round'; readonly reasons: readonly RoundRejection[] }

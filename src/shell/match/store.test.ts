@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { testRegistry } from '../../../tests/fixtures/games/registry';
+import { settingsRegistry } from '../../../tests/fixtures/games/with-lives';
 import { STORAGE_KEY, serializeState, type StorageLike } from './persistence';
 import { createMatchStore, type MatchStore, type StorageEventSource } from './store';
 
@@ -54,7 +55,8 @@ function fakeEvents() {
 function createStore(storage: StorageLike | null, events = fakeEvents().events): MatchStore {
   let next = 0;
   return createMatchStore({
-    registry: testRegistry,
+    // The fixture games plus `with-lives`, which declares a setting (spec 011).
+    registry: settingsRegistry,
     storage,
     createId: () => `p${++next}`,
     events,
@@ -79,13 +81,15 @@ describe('match store — survives a closed tab (US2)', () => {
     const { storage } = fakeStorage();
     const store = createStore(storage);
     const steps: [string, () => unknown][] = [
-      ['createMatch', () => store.createMatch('highest-wins')],
+      // `with-lives`: `highest-wins` rules plus a setting (spec 011, FR-009).
+      ['createMatch', () => store.createMatch('with-lives')],
       ['addPlayer', () => store.addPlayer('Ana')],
       ['addPlayer', () => store.addPlayer('Bia')],
       ['addPlayer', () => store.addPlayer('Caio')],
       ['removePlayer', () => store.removePlayer('p3')],
       ['renamePlayer', () => store.renamePlayer('p1', 'Aninha')],
       ['movePlayer', () => store.movePlayer('p2', 'up')],
+      ['setSetting', () => store.setSetting('lives', 3)],
       ['start', () => store.start()],
       ['updateDraft', () => store.updateDraft({ ranks: { p1: 1 } })],
       ['confirmRound', () => store.confirmRound(ranksInOrder(store))],
@@ -210,6 +214,19 @@ describe('match store — tabs stay in sync (FR-021a)', () => {
     expect(store.getState()?.match).toEqual(otherTab.getState()?.match);
     expect(notified).toBe(1);
     expect(calls.setItem).toBe(0);
+  });
+
+  it('takes a setting another tab changed in setup (spec 011, "another tab")', () => {
+    const { storage } = fakeStorage();
+    const { events, otherTabWrote } = fakeEvents();
+    const store = createStore(storage, events);
+    store.createMatch('with-lives');
+
+    const otherTab = createStore(storage);
+    expect(otherTab.setSetting('lives', 8)).toMatchObject({ ok: true, persisted: true });
+    otherTabWrote(STORAGE_KEY, storage.getItem(STORAGE_KEY));
+
+    expect(store.getState()?.match.settings).toEqual({ lives: 8 });
   });
 
   it('ignores changes to other keys', () => {

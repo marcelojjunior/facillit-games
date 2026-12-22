@@ -6,7 +6,7 @@
  * ids come from `context.createId`. Inputs are never mutated. Allowed states
  * and error codes follow specs/002-game-contract/data-model.md.
  */
-import type { Game, Registry } from '../game/contract';
+import { resolveSettings, type Game, type Registry } from '../game/contract';
 import type { Match, MatchError, MatchErrorCode, MatchResult, MatchStatus, Player } from './types';
 
 export interface MatchContext {
@@ -106,6 +106,7 @@ function withoutDraft(match: Match): Match {
     status: match.status,
     players: match.players,
     rounds: match.rounds,
+    ...(match.settings === undefined ? {} : { settings: match.settings }),
   };
 }
 
@@ -143,10 +144,43 @@ export function createMatch(
   if (current !== null && current.status !== 'finished') {
     return fail('match_in_progress');
   }
-  if (context.registry.get(gameId) === undefined) {
+  const game = context.registry.get(gameId);
+  if (game === undefined) {
     return fail('game_not_found');
   }
-  return succeed({ gameId, status: 'setting_up', players: [], rounds: [] });
+  const settings = resolveSettings(game.settings, undefined);
+  return succeed({
+    gameId,
+    status: 'setting_up',
+    players: [],
+    rounds: [],
+    // Only a game that declares settings stores the field (spec 011, research D2).
+    ...(game.settings.length === 0 || settings === null ? {} : { settings }),
+  });
+}
+
+/** Sets one of the game's settings, in setup only (spec 011, FR-004 to FR-006). */
+export function setSetting(
+  match: Match | null,
+  settingId: string,
+  value: number,
+  context: MatchContext,
+): MatchResult {
+  const checked = guard(match, ['setting_up'], context);
+  if (!checked.ok) {
+    return checked;
+  }
+  if (!checked.game.settings.some((setting) => setting.id === settingId)) {
+    return fail('setting_not_found');
+  }
+  const settings = resolveSettings(checked.game.settings, {
+    ...checked.match.settings,
+    [settingId]: value,
+  });
+  if (settings === null) {
+    return fail('setting_out_of_range');
+  }
+  return succeed({ ...checked.match, settings });
 }
 
 export function addPlayer(match: Match | null, name: string, context: MatchContext): MatchResult {
@@ -338,5 +372,7 @@ export function createRematch(match: Match | null, context: MatchContext): Match
     status: 'setting_up',
     players: checked.match.players,
     rounds: [],
+    // "Revanche" keeps the values; "Nova partida" goes through createMatch (FR-008a).
+    ...(checked.match.settings === undefined ? {} : { settings: checked.match.settings }),
   });
 }

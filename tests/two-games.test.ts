@@ -43,7 +43,7 @@ function playFullMatch(gameId: string, names: readonly string[], rounds: readonl
   match = ok(finish(match, ctx));
 
   const game = testRegistry.get(gameId);
-  const evaluation = game?.evaluate(match.rounds, match.players);
+  const evaluation = game?.evaluate(match.rounds, match.players, {});
   return { match, evaluation };
 }
 

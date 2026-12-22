@@ -8,6 +8,8 @@
  *
  * See specs/002-game-contract/contracts/game-contract.md and, for the round
  * entry and positions, specs/003-shell-screens/contracts/round-entry.md.
+ * Revision 5 (spec 011, specs/011-configurable-starting-lives/contracts/
+ * game-contract-rev5.md) lets a game declare per-match whole-number settings.
  */
 import type { ComponentType } from 'react'; // type-only: rules load no React runtime
 
@@ -18,6 +20,21 @@ export interface PlayerRef {
 
 /** Points keyed by player id. */
 export type Scores = Readonly<Record<string, number>>;
+
+/** A whole number the group chooses per match in setup (spec 011, FR-001). */
+export interface GameSetting {
+  /** Unique within the game. */
+  readonly id: string;
+  /** Portuguese, shown in setup and during the match. */
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  /** The default, `min <= initial <= max`. */
+  readonly initial: number;
+}
+
+/** Chosen value by setting id. */
+export type SettingValues = Readonly<Record<string, number>>;
 
 export interface RoundRejection {
   /** Stable English identifier, e.g. 'rank_out_of_range'. */
@@ -54,6 +71,8 @@ export interface RoundEntryProps {
    * stored: parse tolerantly, never throw. Games may ignore it.
    */
   readonly rounds: readonly unknown[];
+  /** The match's chosen setting values, defaults filled in (spec 011). Games may ignore it. */
+  readonly settings: SettingValues;
 }
 
 /** Portuguese label of a total: `one` for ±1, `other` otherwise (spec 007 FR-003). */
@@ -82,7 +101,16 @@ export interface GameDefinition<R> {
   /** The only way a value becomes an `R` (research D1). Never throws on bad input. */
   readonly validateRound: (input: unknown, players: readonly PlayerRef[]) => RoundValidation<R>;
   readonly scoreRound: (round: R, players: readonly PlayerRef[]) => Scores;
-  readonly computeTotals: (roundScores: readonly Scores[], players: readonly PlayerRef[]) => Scores;
+  /**
+   * `evaluate` always passes `settings` with every declared id (spec 011). It is
+   * optional in the type so a game without settings keeps a two-parameter
+   * function that its own tests call directly.
+   */
+  readonly computeTotals: (
+    roundScores: readonly Scores[],
+    players: readonly PlayerRef[],
+    settings?: SettingValues,
+  ) => Scores;
   /** Winner ids; more than one on a tie (FR-004). */
   readonly resolveWinners: (totals: Scores, players: readonly PlayerRef[]) => readonly string[];
   /** The game's own screen piece for entering a round (spec 003, FR-009). */
@@ -91,6 +119,8 @@ export interface GameDefinition<R> {
   readonly Icon?: ComponentType;
   /** Unit of the totals; the shell's "pts" when absent (spec 007). */
   readonly unit?: TotalUnit;
+  /** Per-match choices the shell draws as counters in setup (spec 011). */
+  readonly settings?: readonly GameSetting[];
 }
 
 export type RoundVerdict =
@@ -123,10 +153,17 @@ export interface Game {
   readonly minPlayers: number;
   readonly maxPlayers: number;
   readonly validateRound: (input: unknown, players: readonly PlayerRef[]) => RoundVerdict;
-  readonly evaluate: (rounds: readonly unknown[], players: readonly PlayerRef[]) => Evaluation;
+  /** Pass `match.settings ?? {}`; missing keys get their defaults (spec 011). */
+  readonly evaluate: (
+    rounds: readonly unknown[],
+    players: readonly PlayerRef[],
+    settings: SettingValues,
+  ) => Evaluation;
   readonly RoundEntry: RoundEntryComponent;
   readonly Icon?: ComponentType;
   readonly unit?: TotalUnit;
+  /** Always a list; `[]` when the game declares none. */
+  readonly settings: readonly GameSetting[];
 }
 
 /** Implemented in src/games/registry.ts; typed here so the shell never imports from src/games/. */
@@ -136,6 +173,47 @@ export interface Registry {
 }
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function isSettingValue(setting: GameSetting, value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= setting.min &&
+    value <= setting.max
+  );
+}
+
+/**
+ * The values of a match's settings from what is stored (spec 011, research D3):
+ * an absent field or key gets the default, undeclared keys are dropped, and any
+ * present value that is not a whole number within the limits gives `null`.
+ */
+export function resolveSettings(
+  declared: readonly GameSetting[],
+  stored: unknown,
+): SettingValues | null {
+  if (
+    stored !== undefined &&
+    (typeof stored !== 'object' || stored === null || Array.isArray(stored))
+  ) {
+    return null;
+  }
+  const values: Record<string, number> = {};
+  for (const setting of declared) {
+    const value: unknown =
+      stored !== undefined && Object.hasOwn(stored, setting.id)
+        ? Reflect.get(stored, setting.id)
+        : undefined;
+    if (value === undefined) {
+      values[setting.id] = setting.initial;
+    } else if (isSettingValue(setting, value)) {
+      values[setting.id] = value;
+    } else {
+      return null;
+    }
+  }
+  return values;
+}
 
 /**
  * Programming errors (FR-009a): a broken game declaration or a rule function
@@ -198,6 +276,27 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
   ) {
     throw contractError(id, 'unit, when present, must have non-empty one and other.');
   }
+  const settings = definition.settings ?? [];
+  const settingIds = new Set<string>();
+  for (const setting of settings) {
+    if (setting.id === '' || setting.label === '') {
+      throw contractError(id, 'every setting needs a non-empty id and label.');
+    }
+    if (settingIds.has(setting.id)) {
+      throw contractError(id, `setting "${setting.id}" is declared twice.`);
+    }
+    settingIds.add(setting.id);
+    if (
+      !Number.isInteger(setting.min) ||
+      !Number.isInteger(setting.max) ||
+      !isSettingValue(setting, setting.initial)
+    ) {
+      throw contractError(
+        id,
+        `setting "${setting.id}" needs integer limits with min <= initial <= max.`,
+      );
+    }
+  }
 
   /**
    * Positions by peeling winners (research D2 of spec 003): the game's own
@@ -250,7 +349,7 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
       return result.ok ? { ok: true } : { ok: false, reasons: result.reasons };
     },
 
-    evaluate: (rounds, players) => {
+    evaluate: (rounds, players, chosen) => {
       const roundScores: Scores[] = [];
 
       for (const [roundIndex, input] of rounds.entries()) {
@@ -263,7 +362,10 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
         roundScores.push(scores);
       }
 
-      const totals = definition.computeTotals(roundScores, players);
+      const values = Object.fromEntries(
+        settings.map((setting) => [setting.id, chosen[setting.id] ?? setting.initial]),
+      );
+      const totals = definition.computeTotals(roundScores, players, values);
       assertScores(id, 'computeTotals', totals, players);
 
       // FR-004: with no rounds played, everyone is tied, whatever the game's
@@ -287,5 +389,6 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
     RoundEntry: definition.RoundEntry,
     ...(definition.Icon === undefined ? {} : { Icon: definition.Icon }),
     ...(unit === undefined ? {} : { unit }),
+    settings,
   };
 }

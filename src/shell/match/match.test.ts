@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { testRegistry } from '../../../tests/fixtures/games/registry';
+import { settingsRegistry } from '../../../tests/fixtures/games/with-lives';
 import {
   addPlayer,
   confirmRound,
@@ -12,6 +13,7 @@ import {
   removePlayer,
   renamePlayer,
   replaceRound,
+  setSetting,
   start,
   type MatchContext,
 } from './match';
@@ -384,5 +386,93 @@ describe('fixing a wrong round (US4, FR-015a)', () => {
 
     expect(errorCode(replaceRound(finished, 0, {}, ctx))).toBe('invalid_status');
     expect(errorCode(removeLastRound(finished, ctx))).toBe('invalid_status');
+  });
+});
+
+describe('settings (spec 011)', () => {
+  function livesContext(): MatchContext {
+    let next = 0;
+    return {
+      registry: settingsRegistry,
+      createId: () => `p${++next}`,
+    };
+  }
+
+  function livesSetUp(ctx: MatchContext, names: readonly string[] = ['Ana', 'Bia']): Match {
+    let match = ok(createMatch(null, 'with-lives', ctx));
+    for (const name of names) {
+      match = ok(addPlayer(match, name, ctx));
+    }
+    return match;
+  }
+
+  it('createMatch stores the defaults (FR-002)', () => {
+    expect(ok(createMatch(null, 'with-lives', livesContext())).settings).toEqual({ lives: 5 });
+  });
+
+  it('a game without settings stores no settings field', () => {
+    expect(ok(createMatch(null, 'highest-wins', context()))).not.toHaveProperty('settings');
+  });
+
+  it('setSetting sets the value in setup (FR-004)', () => {
+    const ctx = livesContext();
+    expect(ok(setSetting(livesSetUp(ctx), 'lives', 3, ctx)).settings).toEqual({ lives: 3 });
+    expect(ok(setSetting(livesSetUp(ctx), 'lives', 1, ctx)).settings).toEqual({ lives: 1 });
+    expect(ok(setSetting(livesSetUp(ctx), 'lives', 10, ctx)).settings).toEqual({ lives: 10 });
+  });
+
+  it('setSetting fails once the match started or finished (FR-006)', () => {
+    const ctx = livesContext();
+    const playing = ok(start(livesSetUp(ctx), ctx));
+    const finished = ok(finish(playing, ctx));
+
+    expect(errorCode(setSetting(playing, 'lives', 3, ctx))).toBe('invalid_status');
+    expect(errorCode(setSetting(finished, 'lives', 3, ctx))).toBe('invalid_status');
+  });
+
+  it('setSetting rejects an unknown id and a value outside the limits (FR-005)', () => {
+    const ctx = livesContext();
+    const match = livesSetUp(ctx);
+
+    expect(errorCode(setSetting(match, 'speed', 3, ctx))).toBe('setting_not_found');
+    expect(
+      [1.5, 0, 11, Number.NaN].map((value) => errorCode(setSetting(match, 'lives', value, ctx))),
+    ).toEqual(Array(4).fill('setting_out_of_range'));
+    expect(errorCode(setSetting(null, 'lives', 3, ctx))).toBe('no_match');
+  });
+
+  it('roster changes, start, rounds, and finish keep the value', () => {
+    const ctx = livesContext();
+    let match = ok(setSetting(livesSetUp(ctx, ['Ana', 'Bia', 'Caio']), 'lives', 3, ctx));
+    match = ok(removePlayer(match, 'p3', ctx));
+    match = ok(addPlayer(match, 'Duda', ctx));
+    match = ok(renamePlayer(match, 'p1', 'Aninha', ctx));
+    match = ok(movePlayer(match, 'p1', 'down', ctx));
+    expect(match.settings).toEqual({ lives: 3 });
+
+    match = ok(start(match, ctx));
+    expect(match.settings).toEqual({ lives: 3 });
+    match = ok(confirmRound(match, ranksInOrder(match), ctx));
+    expect(match.settings).toEqual({ lives: 3 });
+    match = ok(finish(match, ctx));
+    expect(match.settings).toEqual({ lives: 3 });
+  });
+
+  it('a rematch keeps the value and the players; a new match goes back to the default (FR-008a)', () => {
+    const ctx = livesContext();
+    let match = ok(start(ok(setSetting(livesSetUp(ctx), 'lives', 3, ctx)), ctx));
+    match = ok(finish(ok(confirmRound(match, ranksInOrder(match), ctx)), ctx));
+
+    const rematch = ok(createRematch(match, ctx));
+    expect(rematch).toEqual({
+      gameId: 'with-lives',
+      status: 'setting_up',
+      players: match.players,
+      rounds: [],
+      settings: { lives: 3 },
+    });
+    expect(ok(setSetting(rematch, 'lives', 7, ctx)).settings).toEqual({ lives: 7 });
+
+    expect(ok(createMatch(match, 'with-lives', ctx)).settings).toEqual({ lives: 5 });
   });
 });

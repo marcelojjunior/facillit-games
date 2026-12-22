@@ -43,6 +43,7 @@ export function FixSheet({ view, store, act, index, onClose }: FixSheetProps) {
       <RoundEntry
         players={view.match.players}
         rounds={view.match.rounds.slice(0, index)}
+        settings={view.match.settings ?? {}}
         value={value}
         onChange={(next) => {
           setValue(next);
