@@ -7,7 +7,7 @@ import {
   nextRound,
   resolveWinners,
   scoreRound,
-  STARTING_LIVES,
+  startingLives,
   validateRound,
   type LevaRound,
 } from './rules';
@@ -135,8 +135,7 @@ describe('scoreRound (FR-008)', () => {
 });
 
 describe('computeTotals (FR-009)', () => {
-  it('starts every player at 5 lives', () => {
-    expect(STARTING_LIVES).toBe(5);
+  it('starts every player at 5 lives by default', () => {
     expect(computeTotals([], players)).toEqual({ [ana]: 5, [bia]: 5, [caio]: 5, [duda]: 5 });
   });
 
@@ -176,6 +175,58 @@ describe('computeTotals (FR-009)', () => {
       totals: { [ana]: 5, [bia]: -1, [caio]: -3 },
       positions: { [ana]: 1, [bia]: 2, [caio]: 3 },
     });
+  });
+});
+
+describe('starting lives (spec 011, FR-012, SC-002)', () => {
+  const two = players.slice(0, 2);
+
+  it('declares the setting: 1 to 10, default 5', () => {
+    expect(leva.settings).toEqual([
+      { id: 'startingLives', label: 'Vidas iniciais', min: 1, max: 10, initial: 5 },
+    ]);
+    expect(startingLives({})).toBe(5);
+    expect(startingLives({ startingLives: 3 })).toBe(3);
+  });
+
+  it('normal: 3 lives and one miss of 1 → 2', () => {
+    expect(computeTotals([{ [ana]: -1, [bia]: 0 }], two, { startingLives: 3 })).toEqual({
+      [ana]: 2,
+      [bia]: 3,
+    });
+  });
+
+  it('edge: 1 life and one miss → 0, out', () => {
+    expect(computeTotals([{ [ana]: -1, [bia]: 0 }], two, { startingLives: 1 })[ana]).toBe(0);
+  });
+
+  it('edge: 1 life and everyone misses in round 1 → nobody is left', () => {
+    const next = nextRound([round(1, { [ana]: 0, [bia]: 1 }, { [ana]: 1, [bia]: 0 })], two, {
+      startingLives: 1,
+    });
+    expect(next.alive).toEqual([]);
+    expect(next.starter).toBeUndefined();
+  });
+
+  it('edge: 10 lives, no round → 10', () => {
+    expect(computeTotals([], two, { startingLives: 10 })).toEqual({ [ana]: 10, [bia]: 10 });
+  });
+
+  it('tie: two players at 7 with equal losses both win', () => {
+    const evaluation = leva.evaluate(
+      [round(2, { [ana]: 0, [bia]: 2 }, { [ana]: 1, [bia]: 1 })],
+      two,
+      { startingLives: 7 },
+    );
+    expect(evaluation).toMatchObject({ totals: { [ana]: 6, [bia]: 6 }, winners: [ana, bia] });
+  });
+
+  it('nextRound counts the lives from the chosen value', () => {
+    expect(nextRound([], two, { startingLives: 3 }).lives).toEqual({ [ana]: 3, [bia]: 3 });
+  });
+
+  it('evaluate with no value starts from 5', () => {
+    expect(leva.evaluate([], two, {})).toMatchObject({ totals: { [ana]: 5, [bia]: 5 } });
   });
 });
 

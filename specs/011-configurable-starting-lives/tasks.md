@@ -72,7 +72,7 @@ Phase 4.
 
 **Goal**: a counter in setup; LEVA starts every player with the chosen lives. **Independent test**: LEVA, Ana and Bia, minus twice, start; "3 vidas"; Ana guesses 1, takes 0: "2 vidas".
 
-- [ ] T009 [US1] Create `src/shell/ui/contract-rev5.browser.test.tsx` (expected to fail first; FR-002, FR-006, FR-007) through `MatchApp` with an inline test game declaring one setting (label, `min` 1, `max` 4, `initial` 2) whose `RoundEntry` renders `settings`:
+- [x] T009 [US1] Create `src/shell/ui/contract-rev5.browser.test.tsx` (expected to fail first; FR-002, FR-006, FR-007) through `MatchApp` with an inline test game declaring one setting (label, `min` 1, `max` 4, `initial` 2) whose `RoundEntry` renders `settings`:
   - setup shows a group named by the label, with the value 2 between "Diminuir {label}" and "Aumentar {label}";
   - minus once: 1, and minus is disabled; plus three times: 4, and plus is disabled;
   - the value is in an `output` with `aria-live="polite"`;
@@ -80,13 +80,13 @@ Phase 4.
   - in progress there is no counter (FR-008);
   - a test game without settings shows no counter in setup (US3);
   - at 360 px with 10 players, nothing scrolls sideways and both buttons are ≥ 44×44 px (SC-005).
-- [ ] T010 [P] [US1] Add `labels.decrease(label)` / `labels.increase(label)` ("Diminuir {label}" / "Aumentar {label}", label in lower case, `pt-BR`) in `src/shell/ui/copy.ts`, and `MinusIcon` in `src/shell/ui/parts/icons.tsx` (same `Icon` wrapper as `PlusIcon`).
-- [ ] T011 [US1] In `src/shell/ui/screens/Setup.tsx`, when `game.settings` is not empty, add one `card-3d` below the players card and above the start button. Make T009 pass.
+- [x] T010 [P] [US1] Add `labels.decrease(label)` / `labels.increase(label)` ("Diminuir {label}" / "Aumentar {label}", label in lower case, `pt-BR`) in `src/shell/ui/copy.ts`, and `MinusIcon` in `src/shell/ui/parts/icons.tsx` (same `Icon` wrapper as `PlusIcon`).
+- [x] T011 [US1] In `src/shell/ui/screens/Setup.tsx`, when `game.settings` is not empty, add one `card-3d` below the players card and above the start button. Make T009 pass.
   - Each setting is a `role="group"` labelled by its label.
   - − / + use `smallIconButton`, native `disabled` at the limits, and call `act(() => store.setSetting(id, value ∓ 1))`.
   - The value sits in `<output aria-live="polite">` between them.
   - Update the doc comment (spec 011).
-- [ ] T012 [US1] Write failing tests in `src/games/leva/rules.test.ts` (FR-012, SC-002):
+- [x] T012 [US1] Write failing tests in `src/games/leva/rules.test.ts` (FR-012, SC-002):
   - normal: `computeTotals` with `{ startingLives: 3 }` and one miss of 1 → 2;
   - edge: 1 life and one miss → 0 (out); 1 life and every player misses in round 1 → `nextRound` reports nobody alive (the "Ninguém sobrou" path of spec 007); 10 lives, no round → 10;
   - tie: two players at 7 with equal losses → both winners;
@@ -94,11 +94,11 @@ Phase 4.
   - `leva.evaluate(rounds, players, {})` starts from 5;
   - `leva.settings` equals the declaration.
   - Replace the `STARTING_LIVES` test.
-- [ ] T013 [US1] Implement in `src/games/leva/` (FR-004, FR-005) and make T012 pass:
+- [x] T013 [US1] Implement in `src/games/leva/` (FR-004, FR-005) and make T012 pass:
   - `index.ts`: declare `settings: [{ id: 'startingLives', label: 'Vidas iniciais', min: 1, max: 10, initial: 5 }]`;
   - `rules.ts`: remove `STARTING_LIVES`; add `startingLives(settings)` using the declared default; `computeTotals` and `nextRound(rounds, players, settings)` start from it; the header comment says "the chosen starting lives (spec 011)";
   - `RoundEntry.tsx`: pass `settings` to `nextRound`.
-- [ ] T014 [US1] In `src/games/leva/RoundEntry.browser.test.tsx`, add a case with `settings={{ startingLives: 3 }}` showing "3 vidas" in round 1; the existing cases keep 5 through the harness default.
+- [x] T014 [US1] In `src/games/leva/RoundEntry.browser.test.tsx`, add a case with `settings={{ startingLives: 3 }}` showing "3 vidas" in round 1; the existing cases keep 5 through the harness default.
 
 **Checkpoint**: gate green; commit `feat: choose the starting lives in LEVA`.
 

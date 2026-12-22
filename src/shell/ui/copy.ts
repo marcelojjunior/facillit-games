@@ -126,4 +126,7 @@ export const labels = {
   themeToLight: 'Mudar para o tema claro',
   notSaved:
     'Não foi possível salvar neste aparelho. Se o app for fechado, a partida pode se perder.',
+  /** Spec 011: the − and + of a setting's counter, e.g. "Diminuir vidas iniciais". */
+  decrease: (label: string) => `Diminuir ${label.toLocaleLowerCase('pt-BR')}`,
+  increase: (label: string) => `Aumentar ${label.toLocaleLowerCase('pt-BR')}`,
 } as const;

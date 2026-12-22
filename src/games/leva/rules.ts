@@ -1,6 +1,6 @@
 /**
- * LEVA rules (specs/007-leva, data-model.md): every player starts with 5
- * lives; in each round each player guesses how many tricks they will take and
+ * LEVA rules (specs/007-leva, data-model.md): every player starts with the
+ * chosen starting lives (spec 011; 1 to 10, default 5); in each round each player guesses how many tricks they will take and
  * loses the difference to what they took; at 0 lives or fewer a player is out,
  * keeping the real balance (it can go below 0); the most lives win.
  *
@@ -9,13 +9,27 @@
  */
 import type {
   GameDefinition,
+  GameSetting,
   PlayerRef,
   RoundRejection,
   RoundValidation,
   Scores,
+  SettingValues,
 } from '../../shell/game/contract';
 
-export const STARTING_LIVES = 5;
+/** The group picks it in setup (spec 011). */
+export const STARTING_LIVES: GameSetting = {
+  id: 'startingLives',
+  label: 'Vidas iniciais',
+  min: 1,
+  max: 10,
+  initial: 5,
+};
+
+/** The chosen starting lives, or the default when none is given. */
+export function startingLives(settings: SettingValues = {}): number {
+  return settings[STARTING_LIVES.id] ?? STARTING_LIVES.initial;
+}
 
 /** One round as stored: its cards, and the guess and result of each player who played it. */
 export interface LevaRound {
@@ -110,11 +124,15 @@ export const scoreRound: GameDefinition<LevaRound>['scoreRound'] = (round, playe
     }),
   );
 
-export const computeTotals: GameDefinition<LevaRound>['computeTotals'] = (roundScores, players) =>
+export const computeTotals: GameDefinition<LevaRound>['computeTotals'] = (
+  roundScores,
+  players,
+  settings,
+) =>
   Object.fromEntries(
     players.map((player) => [
       player.id,
-      roundScores.reduce((sum, scores) => sum + (scores[player.id] ?? 0), STARTING_LIVES),
+      roundScores.reduce((sum, scores) => sum + (scores[player.id] ?? 0), startingLives(settings)),
     ]),
   );
 
@@ -157,9 +175,14 @@ export interface NextRound {
  * at the start, else one more than the round before, also after an
  * elimination (FR-010 as revised). Rounds the rules do not accept are skipped,
  * and do not advance the starter either (spec 009 FR-005). Each round's
- * starter is picked among that round's own players (spec 009 FR-003).
+ * starter is picked among that round's own players (spec 009 FR-003). Lives
+ * count from the match's starting lives (spec 011).
  */
-export function nextRound(rounds: readonly unknown[], players: readonly PlayerRef[]): NextRound {
+export function nextRound(
+  rounds: readonly unknown[],
+  players: readonly PlayerRef[],
+  settings: SettingValues = {},
+): NextRound {
   const scores: Scores[] = [];
   let cards = 1;
   let from = players[0]?.id ?? '';
@@ -173,7 +196,7 @@ export function nextRound(rounds: readonly unknown[], players: readonly PlayerRe
       from = players[(at + 1) % players.length]?.id ?? from;
     }
   }
-  const lives = computeTotals(scores, players);
+  const lives = computeTotals(scores, players, settings);
   const alive = players.filter((player) => (lives[player.id] ?? 0) > 0);
   const starter = firstFrom(
     players,

@@ -1,6 +1,7 @@
 /**
  * Setup: add, rename, and remove players within the game's limits (FR-003),
- * and move them up or down to set the match order (spec 010).
+ * move them up or down to set the match order (spec 010), and choose the
+ * game's settings with a − / + counter each (spec 011).
  */
 import { useState } from 'react';
 
@@ -8,7 +9,7 @@ import type { MatchStore, MatchView } from '../../match/store';
 import { errorCopy, headings, labels, missingPlayersCopy, rosterLimitCopy } from '../copy';
 import type { Act } from '../MatchApp';
 import { AbandonDialog } from '../parts/AbandonDialog';
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../parts/icons';
+import { ArrowDownIcon, ArrowUpIcon, MinusIcon, PlusIcon, TrashIcon } from '../parts/icons';
 import {
   iconButton,
   primaryButton,
@@ -168,6 +169,53 @@ export function Setup({ view, store, act, error }: SetupProps) {
           )}
         </div>
       </div>
+
+      {game.settings.length > 0 && (
+        <div className="card-3d flex flex-col gap-3 p-4">
+          {game.settings.map((setting) => {
+            const value = match.settings?.[setting.id] ?? setting.initial;
+            const labelId = `setting-${setting.id}`;
+            return (
+              <div
+                key={setting.id}
+                role="group"
+                aria-labelledby={labelId}
+                className="flex items-center justify-between gap-3"
+              >
+                <span id={labelId} className="text-lg font-bold">
+                  {setting.label}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={labels.decrease(setting.label)}
+                    disabled={value <= setting.min}
+                    onClick={() => act(() => store.setSetting(setting.id, value - 1))}
+                    className={smallIconButton}
+                  >
+                    <MinusIcon />
+                  </button>
+                  <output
+                    aria-live="polite"
+                    className="min-w-8 text-center text-2xl font-extrabold tabular-nums"
+                  >
+                    {value}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label={labels.increase(setting.label)}
+                    disabled={value >= setting.max}
+                    onClick={() => act(() => store.setSetting(setting.id, value + 1))}
+                    className={smallIconButton}
+                  >
+                    <PlusIcon />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex flex-col gap-4">
         <button
