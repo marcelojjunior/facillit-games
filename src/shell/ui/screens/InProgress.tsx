@@ -1,6 +1,7 @@
 /**
- * In progress: round number, compact standings, the game's own round entry,
- * and the confirm bar (FR-004, FR-009–FR-011, research D10 of spec 003).
+ * In progress: round number, the match's settings (one line each, spec 011
+ * FR-008b), compact standings, the game's own round entry, and the confirm bar
+ * (FR-004, FR-009–FR-011, research D10 of spec 003).
  *
  * The round entry comes from the match's game, through the registry; the
  * shell never knows which game it is (Principle II).
@@ -72,6 +73,20 @@ export function InProgress({ view, store, act, error, reasons }: InProgressProps
           </button>
         </div>
       </div>
+
+      {game.settings.length > 0 && (
+        <div className="-mt-2 flex flex-col">
+          {game.settings.map((setting) => (
+            <p
+              key={setting.id}
+              data-testid="match-setting"
+              className="text-lg font-bold break-words"
+            >
+              {labels.settingValue(setting.label, match.settings?.[setting.id] ?? setting.initial)}
+            </p>
+          ))}
+        </div>
+      )}
 
       <Standings
         view={view}

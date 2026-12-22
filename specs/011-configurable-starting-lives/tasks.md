@@ -106,21 +106,21 @@ Phase 4.
 
 **Goal**: reload, fix, and results use the chosen value; old saves load with 5. **Independent test**: LEVA with 7 lives, two rounds, reload, fix round 1; totals from 7.
 
-- [ ] T015 [US2] Extend `src/shell/ui/contract-rev5.browser.test.tsx`:
+- [x] T015 [US2] Extend `src/shell/ui/contract-rev5.browser.test.tsx`:
   - setup with the value changed, then unmount and remount from storage: same value (US2-1);
   - a seeded in-progress match with a non-default value: the standings come from it after remount (US2-2);
   - fixing round 1 recomputes from it (US2-3);
   - a seeded match without `settings` loads with the default and no notice (US2-5, SC-003);
   - a seeded `settings` out of range shows the "dados danificados" notice (FR-011);
   - finish a match played with a non-default value: "Revanche" shows the same players and that value (FR-008a, US2-7); abandon it, then "Nova partida" for the same test game shows the default (FR-008a).
-- [ ] T016 [US2] Fix whatever T015 shows (expected: nothing beyond Phase 2).
-- [ ] T022 [US2] Extend `src/shell/ui/contract-rev5.browser.test.tsx` (expected to fail first), FR-008b, US2-6:
+- [x] T016 [US2] Fix whatever T015 shows (expected: nothing beyond Phase 2).
+- [x] T022 [US2] Extend `src/shell/ui/contract-rev5.browser.test.tsx` (expected to fail first), FR-008b, US2-6:
   - in progress, the test game with a non-default value shows one `match-setting` line "{label}: {value}" right after the round title;
   - a test game with two settings shows two lines, in declaration order;
   - a test game without settings shows no `match-setting` line;
   - setup and the results screen show no such line;
   - at 360 px with a long label, nothing scrolls sideways.
-- [ ] T023 [US2] Add `labels.settingValue(label, value)` ("{label}: {value}") in `src/shell/ui/copy.ts`, and in `src/shell/ui/screens/InProgress.tsx` render, below the round title, one `<p data-testid="match-setting">` per `game.settings` entry with `match.settings?.[id] ?? initial`; nothing when `game.settings` is empty; tokens only. Update the doc comment (spec 011). Make T022 pass.
+- [x] T023 [US2] Add `labels.settingValue(label, value)` ("{label}: {value}") in `src/shell/ui/copy.ts`, and in `src/shell/ui/screens/InProgress.tsx` render, below the round title, one `<p data-testid="match-setting">` per `game.settings` entry with `match.settings?.[id] ?? initial`; nothing when `game.settings` is empty; tokens only. Update the doc comment (spec 011). Make T022 pass.
 
 ## Phase 5: User Story 3 — Games without a choice stay as they are (P2)
 

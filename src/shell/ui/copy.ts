@@ -129,4 +129,6 @@ export const labels = {
   /** Spec 011: the − and + of a setting's counter, e.g. "Diminuir vidas iniciais". */
   decrease: (label: string) => `Diminuir ${label.toLocaleLowerCase('pt-BR')}`,
   increase: (label: string) => `Aumentar ${label.toLocaleLowerCase('pt-BR')}`,
+  /** Spec 011: a setting's value during the match, e.g. "Vidas iniciais: 3". */
+  settingValue: (label: string, value: number) => `${label}: ${value}`,
 } as const;
