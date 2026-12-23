@@ -30,7 +30,11 @@
   balance is kept (a player can end at −1 or −3); `resolveWinners` keeps the
   highest. The shell's positions then rank by lives, so a player out at −1
   places above one out at −3. Revised by the owner, 2026-12-17 (the first
-  version floored at `max(0, 5 + Σ)`).
+  version floored at `max(0, 5 + Σ)`). Revised again 2026-12-23: on equal
+  lives, `resolveWinners` keeps whoever went out later. It reads the round of
+  elimination from `roundScores`, which the shell passes as an optional third
+  argument: the balance before round 1 is the total minus every loss, and the
+  first round that leaves it ≤ 0 is the round the player went out.
 - **Rationale**: fits the contract with no special case; the real balance
   separates players who went out by different margins.
 - **Accepted risk**: without the floor, fixing a past round so a player goes

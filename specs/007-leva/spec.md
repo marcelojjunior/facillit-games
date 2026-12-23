@@ -50,7 +50,9 @@ contract, not in the shell, and in a way that leaves MECHE-MECHE untouched.
 - Q: Can the last players all reach 0 in the same round and tie? → A: no.
   Lives are lost trick by trick ("volta a volta"); the first to reach 0 is
   out, so in the final duel one player always keeps at least 1 life. The
-  winner is whoever was not the first to lose all their lives.
+  winner is whoever was not the first to lose all their lives. (Revised
+  2026-12-23: the owner saw the last two reach 0 in the same round; they now
+  tie for 1st. See Session 2026-12-23.)
 - Q: Script budget? → A: raise the island script budget of spec 003 from
   80 KiB to 90 KiB gzipped, as a recorded amendment (MECHE-MECHE left less than
   1 KB). Loading games on demand is deferred until there are 4 or 5 games.
@@ -63,6 +65,18 @@ contract, not in the shell, and in a way that leaves MECHE-MECHE untouched.
   misses by 3 ends at -2. A player at 0 or fewer is out, as before. Players out
   are ranked by that balance, so one out at -1 is placed above one out at -3,
   and the standings read "-1 vida" and "-3 vidas".
+
+### Session 2026-12-23
+
+- Q: How do players with equal lives rank? → A: whoever went out later
+  ranks higher (owner's decision after a report: every player out at 0 was
+  placed 1st). Lives come first: Ana out in round 3 at 0 ranks above Bruno
+  out in round 5 at −2. A player still alive counts as out last. Equal lives
+  and the same round of elimination tie, with the dense positions of spec 003
+  (1, 1, 2, …). The round of elimination is the first round after which the
+  player had 0 lives or fewer, derived from the saved rounds; nothing new is
+  saved. Five players out at 0 one per round rank 1, 2, 3, 4, 5 in reverse
+  order of elimination; with the last two out in the same round, 1, 1, 2, 3, 4.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -247,9 +261,13 @@ players, the most of any game so far.
   and one more than the round before for every other round, including the
   round after a player is out. There is no ceiling.
 - **FR-011**: The next round's players MUST be the players with lives left.
-- **FR-012**: The most lives MUST win; players sharing the most lives are all
-  winners. Positions follow the shell's rule (spec 003 research D2). (When one
-  player is left, they have the most lives and win alone.)
+- **FR-012**: The most lives MUST win; among players with the most lives,
+  whoever went out later wins (a player still alive counts as out last), and
+  players with the same lives and round of elimination are all winners.
+  Positions follow the shell's rule (spec 003 research D2), so the same order
+  ranks every place, during the match and at the end. (When one player is
+  left, they have the most lives and win alone.) Revised 2026-12-23
+  (Clarifications).
 - **FR-013**: The rules MUST NOT depend on player names.
 
 #### Round entry
