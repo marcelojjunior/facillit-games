@@ -252,6 +252,135 @@ describe('resolveWinners (FR-012)', () => {
   });
 });
 
+describe('elimination order breaks equal lives (bug leva-elimination-ranking)', () => {
+  const five = ['Ana', 'Bruno', 'Caio', 'Duda', 'Edu'].map((name) => ({ id: `e-${name}`, name }));
+  const [a, b, c, d, e] = five.map((player) => player.id) as [
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+
+  /** Round `cards`: every id in `playing` guesses 0; each id in `misses` takes that many. */
+  function turn(
+    cards: number,
+    playing: readonly string[],
+    misses: Record<string, number> = {},
+  ): LevaRound {
+    return round(
+      cards,
+      Object.fromEntries(playing.map((id) => [id, 0])),
+      Object.fromEntries(playing.map((id) => [id, misses[id] ?? 0])),
+    );
+  }
+
+  it('owner case 1: all out at 0 in different rounds → 1, 2, 3, 4, 5 (1 starting life)', () => {
+    const rounds = [
+      turn(1, [a, b, c, d, e], { [a]: 1 }),
+      turn(2, [b, c, d, e], { [b]: 1 }),
+      turn(3, [c, d, e], { [c]: 1 }),
+      turn(4, [d, e], { [d]: 1 }),
+      turn(5, [e], { [e]: 1 }),
+    ];
+    expect(leva.evaluate(rounds, five, { startingLives: 1 })).toMatchObject({
+      totals: { [a]: 0, [b]: 0, [c]: 0, [d]: 0, [e]: 0 },
+      winners: [e],
+      positions: { [e]: 1, [d]: 2, [c]: 3, [b]: 4, [a]: 5 },
+    });
+  });
+
+  it('owner case 2: the last two out in the same round share 1st → 1, 1, 2, 3, 4', () => {
+    const rounds = [
+      turn(1, [a, b, c, d, e], { [a]: 1 }),
+      turn(2, [b, c, d, e], { [b]: 1 }),
+      turn(3, [c, d, e], { [c]: 1 }),
+      turn(4, [d, e], { [d]: 1, [e]: 1 }),
+    ];
+    expect(leva.evaluate(rounds, five, { startingLives: 1 })).toMatchObject({
+      winners: [d, e],
+      positions: { [d]: 1, [e]: 1, [c]: 2, [b]: 3, [a]: 4 },
+    });
+  });
+
+  it('lives come first: Ana out in round 3 at 0 ranks above Bruno out in round 5 at −2', () => {
+    const rounds = [
+      turn(1, [a, b, c], { [a]: 1 }),
+      turn(2, [a, b, c], { [a]: 1 }),
+      turn(3, [a, b, c], { [a]: 1 }),
+      turn(4, [b, c], { [b]: 2 }),
+      turn(5, [b, c], { [b]: 3 }),
+    ];
+    expect(leva.evaluate(rounds, five.slice(0, 3), { startingLives: 3 })).toMatchObject({
+      totals: { [a]: 0, [b]: -2, [c]: 3 },
+      positions: { [c]: 1, [a]: 2, [b]: 3 },
+    });
+  });
+
+  it('equal negative lives: the later one out ranks higher', () => {
+    // 1 life: Ana misses by 2 in round 2 (−1); Bruno misses by 2 in round 3 (−1).
+    const rounds = [
+      turn(1, [a, b, c]),
+      turn(2, [a, b, c], { [a]: 2 }),
+      turn(3, [b, c], { [b]: 2 }),
+    ];
+    expect(leva.evaluate(rounds, five.slice(0, 3), { startingLives: 1 })).toMatchObject({
+      totals: { [a]: -1, [b]: -1, [c]: 1 },
+      positions: { [c]: 1, [b]: 2, [a]: 3 },
+    });
+  });
+
+  it('equal lives and same round of elimination tie, dense below them', () => {
+    const rounds = [turn(1, [a, b, c, d]), turn(2, [a, b, c, d], { [a]: 2, [b]: 2, [c]: 1 })];
+    expect(leva.evaluate(rounds, five.slice(0, 4), { startingLives: 2 })).toMatchObject({
+      totals: { [a]: 0, [b]: 0, [c]: 1, [d]: 2 },
+      positions: { [d]: 1, [c]: 2, [a]: 3, [b]: 3 },
+    });
+  });
+
+  it('standings during the match: players out rank by round, the living by lives (2 lives)', () => {
+    const rounds = [
+      turn(1, [a, b, c, d], { [a]: 1, [c]: 1 }),
+      turn(2, [a, b, c, d], { [a]: 1 }),
+      turn(3, [b, c, d], { [b]: 2 }),
+    ];
+    expect(leva.evaluate(rounds, five.slice(0, 4), { startingLives: 2 })).toMatchObject({
+      totals: { [a]: 0, [b]: 0, [c]: 1, [d]: 2 },
+      positions: { [d]: 1, [c]: 2, [b]: 3, [a]: 4 },
+    });
+    expect(nextRound(rounds, five.slice(0, 4), { startingLives: 2 }).alive).toEqual(
+      five.slice(2, 4),
+    );
+  });
+
+  it('10 starting lives: out at 0 in round 6 ranks above out at 0 in round 4', () => {
+    const rounds = [
+      turn(1, [a, b, c], { [a]: 1 }),
+      turn(2, [a, b, c], { [a]: 2 }),
+      turn(3, [a, b, c], { [a]: 3 }),
+      turn(4, [a, b, c], { [a]: 4, [b]: 4 }),
+      turn(5, [b, c], { [b]: 5 }),
+      turn(6, [b, c], { [b]: 1 }),
+    ];
+    expect(leva.evaluate(rounds, five.slice(0, 3), { startingLives: 10 })).toMatchObject({
+      totals: { [a]: 0, [b]: 0, [c]: 10 },
+      positions: { [c]: 1, [b]: 2, [a]: 3 },
+    });
+  });
+
+  it('players still alive with equal lives tie', () => {
+    const rounds = [turn(1, [a, b, c], { [c]: 1 })];
+    expect(leva.evaluate(rounds, five.slice(0, 3), {})).toMatchObject({
+      winners: [a, b],
+      positions: { [a]: 1, [b]: 1, [c]: 2 },
+    });
+  });
+
+  it('without round scores it ranks by lives only', () => {
+    expect(resolveWinners({ [a]: 0, [b]: 0 }, five.slice(0, 2))).toEqual([a, b]);
+  });
+});
+
 describe('nextRound (FR-010, FR-011, research D4)', () => {
   const all = { [ana]: 0, [bia]: 0, [caio]: 0, [duda]: 0 };
 

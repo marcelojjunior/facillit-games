@@ -3,7 +3,8 @@
  * chosen starting lives (spec 011; 1 to 10, default 5); in each round each
  * player guesses how many tricks they will take and loses the difference to
  * what they took; at 0 lives or fewer a player is out,
- * keeping the real balance (it can go below 0); the most lives win.
+ * keeping the real balance (it can go below 0); the most lives win, and on
+ * equal lives whoever went out later.
  *
  * Pure (Principle III): no DOM, storage, clock, or randomness; input stays
  * `unknown` until checked.
@@ -137,9 +138,40 @@ export const computeTotals: GameDefinition<LevaRound>['computeTotals'] = (
     ]),
   );
 
-export const resolveWinners: GameDefinition<LevaRound>['resolveWinners'] = (totals, players) => {
-  const best = Math.max(...players.map((player) => totals[player.id] ?? 0));
-  return players.filter((player) => totals[player.id] === best).map((player) => player.id);
+/**
+ * The round (0-based) after which `id` first had 0 lives or fewer, or
+ * `Infinity` while alive. Lives never go up, so the balance before round 1 is
+ * the total minus every loss: no starting lives needed (spec 011).
+ */
+function outAfter(id: string, total: number, roundScores: readonly Scores[]): number {
+  let balance = roundScores.reduce((sum, scores) => sum - (scores[id] ?? 0), total);
+  for (const [index, scores] of roundScores.entries()) {
+    balance += scores[id] ?? 0;
+    if (balance <= 0) {
+      return index;
+    }
+  }
+  return Infinity;
+}
+
+/**
+ * The most lives win; on equal lives, whoever went out later (bug
+ * leva-elimination-ranking). The same lives and round of elimination tie.
+ * Without `roundScores`, lives only.
+ */
+export const resolveWinners: GameDefinition<LevaRound>['resolveWinners'] = (
+  totals,
+  players,
+  roundScores = [],
+) => {
+  const ranked = players.map((player) => {
+    const lives = totals[player.id] ?? 0;
+    return { id: player.id, lives, out: outAfter(player.id, lives, roundScores) };
+  });
+  const lives = Math.max(...ranked.map((player) => player.lives));
+  const top = ranked.filter((player) => player.lives === lives);
+  const out = Math.max(...top.map((player) => player.out));
+  return top.filter((player) => player.out === out).map((player) => player.id);
 };
 
 /**

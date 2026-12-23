@@ -111,8 +111,17 @@ export interface GameDefinition<R> {
     players: readonly PlayerRef[],
     settings?: SettingValues,
   ) => Scores;
-  /** Winner ids; more than one on a tie (FR-004). */
-  readonly resolveWinners: (totals: Scores, players: readonly PlayerRef[]) => readonly string[];
+  /**
+   * Winner ids; more than one on a tie (FR-004). `evaluate` always passes
+   * `roundScores`, every round's scores in order, so a game can break ties by
+   * history (bug leva-elimination-ranking). It is optional in the type so a
+   * game that ranks by totals keeps a two-parameter function.
+   */
+  readonly resolveWinners: (
+    totals: Scores,
+    players: readonly PlayerRef[],
+    roundScores?: readonly Scores[],
+  ) => readonly string[];
   /** The game's own screen piece for entering a round (spec 003, FR-009). */
   readonly RoundEntry: RoundEntryComponent;
   /** Decorative picture for the game list badge; the shell's trophy when absent (spec 006). */
@@ -306,6 +315,7 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
   const positionsOf = (
     totals: Scores,
     players: readonly PlayerRef[],
+    roundScores: readonly Scores[],
     firstWinners: readonly string[],
   ): Scores => {
     const positions: Record<string, number> = {};
@@ -324,7 +334,7 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
       position += 1;
       remaining = remaining.filter((player) => !winners.has(player.id));
       if (remaining.length > 0) {
-        next = definition.resolveWinners(totals, remaining);
+        next = definition.resolveWinners(totals, remaining, roundScores);
       }
     }
     return positions;
@@ -376,13 +386,13 @@ export function defineGame<R>(definition: GameDefinition<R>): Game {
         return { ok: true, roundScores, totals, winners: everyone, positions };
       }
 
-      const winners = definition.resolveWinners(totals, players);
+      const winners = definition.resolveWinners(totals, players, roundScores);
       return {
         ok: true,
         roundScores,
         totals,
         winners,
-        positions: positionsOf(totals, players, winners),
+        positions: positionsOf(totals, players, roundScores, winners),
       };
     },
 
