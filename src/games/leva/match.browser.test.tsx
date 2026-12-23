@@ -179,6 +179,53 @@ describe('a full LEVA match (SC-001, SC-004)', () => {
   });
 });
 
+describe('elimination order in the standings (bug leva-elimination-ranking)', () => {
+  /** Standings as "position name", top to bottom. */
+  function standings(screen: RenderResult): string[] {
+    return [
+      ...screen.getByTestId('standings').element().querySelectorAll('[data-testid="standing-row"]'),
+    ].map(
+      (element) =>
+        `${element.querySelector('[data-testid="medal"]')?.textContent} ${element.querySelector('[title]')?.textContent}`,
+    );
+  }
+
+  it('owner case 2: one out per round, the last two out together share 1st', async () => {
+    // 1 starting life: Ana, Bia, Caio go out at 0 in rounds 1, 2, 3.
+    const ids = ['Ana', 'Bia', 'Caio', 'Duda', 'Edu'];
+    const play = (cards: number, playing: string[], miss: string) => ({
+      cards,
+      guesses: Object.fromEntries(playing.map((id) => [id, 0])),
+      taken: Object.fromEntries(playing.map((id) => [id, id === miss ? 1 : 0])),
+    });
+    localStorage.setItem(
+      STORAGE_KEY,
+      serializeState({
+        gameId: leva.id,
+        status: 'in_progress',
+        players: ids.map((id) => ({ id, name: id })),
+        settings: { startingLives: 1 },
+        rounds: [play(1, ids, 'Ana'), play(2, ids.slice(1), 'Bia'), play(3, ids.slice(2), 'Caio')],
+      }),
+    );
+    const screen = await open();
+    await expect.element(screen.getByTestId('leva-cards')).toHaveTextContent('4 cartas');
+    expect(standings(screen)).toEqual(['1º Duda', '1º Edu', '2º Caio', '3º Bia', '4º Ana']);
+
+    // Round 4: Duda and Edu both miss by 1 → both out at 0 in the same round.
+    await guess(screen, 4, { Duda: 0, Edu: 0 });
+    await result(screen, 5, 4, { Duda: 1, Edu: 1 });
+    await expectLives(screen, { Ana: 0, Bia: 0, Caio: 0, Duda: 0, Edu: 0 });
+    expect(standings(screen)).toEqual(['1º Duda', '1º Edu', '2º Caio', '3º Bia', '4º Ana']);
+
+    await screen.getByTestId('finish-match').click();
+    await screen.getByTestId('confirm-finish').click();
+    await expectScreen(screen, 'winner');
+    await expect.element(screen.getByTestId('winner-names')).toMatchTextContent(/Duda.*Edu/);
+    expect(standings(screen)).toEqual(['1º Duda', '1º Edu', '2º Caio', '3º Bia', '4º Ana']);
+  });
+});
+
 describe('a whole round on one screen (spec 012 SC-001, SC-002)', () => {
   const ids = ['Ana', 'Bia', 'Caio', 'Duda', 'Edu'];
   const zeros = Object.fromEntries(ids.map((id) => [id, 0]));

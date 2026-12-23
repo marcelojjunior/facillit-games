@@ -233,6 +233,27 @@ describe('defineGame', () => {
       });
     });
 
+    it('passes the round scores to resolveWinners on every peel', () => {
+      const seen: (readonly Scores[] | undefined)[] = [];
+      const { game } = makeGame({
+        resolveWinners: (totals, ps, roundScores) => {
+          seen.push(roundScores);
+          const best = Math.max(...ps.map((p) => totals[p.id] ?? 0));
+          return ps.filter((p) => totals[p.id] === best).map((p) => p.id);
+        },
+      });
+
+      const evaluation = game.evaluate([round(1, 2, 3, 4), round(0, 0, 0, 1)], four, {});
+      expect(seen).toHaveLength(4);
+      for (const roundScores of seen) {
+        expect(roundScores).toEqual([
+          { p1: 1, p2: 2, p3: 3, p4: 4 },
+          { p1: 0, p2: 0, p3: 0, p4: 1 },
+        ]);
+      }
+      expect(evaluation).toMatchObject({ positions: { p4: 1, p3: 2, p2: 3, p1: 4 } });
+    });
+
     it.each([
       ['an empty list', () => []],
       ['an id outside the remaining players', () => ['intruder']],

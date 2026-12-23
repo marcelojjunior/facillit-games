@@ -237,7 +237,9 @@ the game's rule now rejects) and check that each one yields the initial state.
   invalid player input.
 - **FR-004**: `resolveWinners` MUST return a list of players, which has more
   than one element on a tie. With zero confirmed rounds, every player is a
-  winner, whatever the game's winner direction.
+  winner, whatever the game's winner direction. The shell also passes every
+  round's scores, in order, as an optional third argument, so a game can
+  break a tie by history (bug leva-elimination-ranking, 2026-12-23).
 - **FR-005**: The four rule functions MUST be pure: same input, same output; no
   reading of storage, screen, clock, or randomness; no mutation of their inputs;
   no module-level mutable state. Any non-deterministic input MUST be passed in

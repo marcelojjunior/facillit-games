@@ -30,6 +30,11 @@ out when ≤ 0. Revised by the owner, 2026-12-17. Since
 [spec 011](../011-configurable-starting-lives/data-model.md), the 5 is the
 match's chosen starting lives (`settings.startingLives`, 1 to 10, default 5).
 
+Ranking (revised 2026-12-23): most lives first; on equal lives, the later
+round of elimination (the first round after which `lives ≤ 0`; still alive
+counts as last); the same lives and round tie. Derived from the rounds, never
+stored.
+
 ## NextRound (derived, never stored)
 
 `nextRound(rounds, players) → { cards, alive: PlayerRef[], lives: Scores }`

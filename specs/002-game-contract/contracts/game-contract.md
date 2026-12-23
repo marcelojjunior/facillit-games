@@ -43,7 +43,7 @@ Rules live in `rules.ts` with `rules.test.ts` beside it (Principle III).
 | `validateRound` | `(input: unknown, players: readonly PlayerRef[]) => RoundValidation<R>` | The only way a value becomes an `R`. Never throws on bad input (FR-003) |
 | `scoreRound` | `(round: R, players: readonly PlayerRef[]) => Scores` | Points each player earns in this round. Every player id present |
 | `computeTotals` | `(roundScores: readonly Scores[], players: readonly PlayerRef[]) => Scores` | Totals over all rounds. Usually a sum; the game decides |
-| `resolveWinners` | `(totals: Scores, players: readonly PlayerRef[]) => readonly string[]` | Winner ids. Ties → more than one (FR-004). Highest or lowest wins is the game's choice (FR-006). Zero rounds → every player wins |
+| `resolveWinners` | `(totals: Scores, players: readonly PlayerRef[], roundScores?: readonly Scores[]) => readonly string[]` | Winner ids. Ties → more than one (FR-004). Highest or lowest wins is the game's choice (FR-006). Zero rounds → every player wins. `evaluate` always passes `roundScores` (every round's scores, in order) on every call, positions included, so a game can break ties by history; a game that ranks by totals ignores it (bug leva-elimination-ranking, 2026-12-23) |
 
 ```ts
 type RoundValidation<R> =
